@@ -16,14 +16,15 @@ _NON_LATIN_RE = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e
 
 
 def _is_non_english_script(p: str) -> bool:
-    """True when a line is dominated by or leaks substantial non-Latin script text."""
+    """True when non-Latin script characters exceed 20% of a line's letters.
+    Allows occasional single non-Latin words/terms inside English prose."""
     non_latin = len(_NON_LATIN_RE.findall(p))
     if non_latin == 0:
         return False
     letters = sum(1 for ch in p if ch.isalpha())
     if letters == 0:
         return False
-    return non_latin >= 4 or (non_latin / letters) > 0.2
+    return (non_latin / letters) > 0.2
 
 
 def _terms(text: str) -> set[str]:

@@ -113,7 +113,7 @@ def test_excerpts_filter_non_english_script_leaks():
     text = "\n\n".join([
         "A randomized double-blind trial found copper bracelets did not relieve arthritis pain.",
         "这是一项关于铜手链治疗关节炎疼痛效果的随机双盲临床试验研究结果。",
-        "Mixed paragraph about copper bracelets 临床试验结果没有显著差异 with embedded Chinese text.",
+        "Copper study: 这是一段嵌入的中文临床试验结果说明文字，没有显著差异。",
         "Müller and José reported ₹500 savings in the 2024 follow-up survey on joint health.",
     ])
     ex = select_excerpts(text, query_terms("copper bracelets arthritis pain trial", [], []), max_chars=2500)
@@ -121,6 +121,17 @@ def test_excerpts_filter_non_english_script_leaks():
     assert any("randomized double-blind trial" in c for c in ex)
     assert any("Müller and José" in c for c in ex)
     assert all("临床试验" not in c for c in ex)
+
+
+def test_excerpts_keep_english_paragraph_with_single_non_latin_word():
+    samples = [
+        "A randomized clinical trial studied the term 人工智能 in English-speaking hospitals across Europe.",
+        "The economist analyzed the concept перестройка in a 2024 English-language peer-reviewed paper on reforms.",
+        "Historians examined the legal term شريعة in a comprehensive English-language survey of comparative law.",
+    ]
+    for text in samples:
+        ex = select_excerpts(text, query_terms("trial paper legal", [], []), max_chars=2500)
+        assert ex == [text]
 
 
 def test_excerpts_pure_non_english_returns_empty():
