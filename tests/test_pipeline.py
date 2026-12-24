@@ -213,7 +213,7 @@ def test_weak_sources_warning_added_when_no_claim_reaches_half():
                                  notes=["weak_sources: no verified claim has weight >= 0.5"])
     md = build_report(s, "## Summary\n\nSome text [C1].")
     assert md.startswith("> **Warning: weak sources.**")
-    assert "no verified claim in this report has weight >= 0.5" in md.lower()
+    assert "no verified claim has weight >= 0.5" in md.lower()
 
     # No warning when sources are not weak.
     s.evidence.notes = []

@@ -7,7 +7,7 @@ links and over-merge others.
 """
 import re
 
-from backend.schemas import ClaimType, EvidenceSummary, ResearchState, Stance, VerificationStatus
+from backend.schemas import ClaimType, EvidenceSummary, ResearchState, SourceQuality as Q, Stance, VerificationStatus
 from backend.textcheck import shared_specific_numbers
 
 TYPE_FACTOR = {ClaimType.fact: 1.0, ClaimType.opinion: 0.6, ClaimType.assumption: 0.5}
@@ -90,6 +90,12 @@ def summarize(state: ResearchState) -> EvidenceSummary:
         ev.notes.append(f"one_sided: no verified claim {side} the question as phrased")
     if sup and max(c.weight for c in sup) < 0.5:
         ev.notes.append("weak_sources: no verified claim has weight >= 0.5")
+    else:
+        by_src = {s.id: s for s in state.sources}
+        has_hq = any(by_src.get(c.source_id) and by_src[c.source_id].quality in (Q.primary_data, Q.peer_reviewed)
+                     for c in sup)
+        if sup and not has_hq:
+            ev.notes.append("weak_sources: high_quality_share is 0.0 (no primary_data or peer_reviewed source)")
     if not ev.evidence_sufficient:
         ev.notes.append(f"insufficient: {ev.total_clusters} independent evidence cluster(s); "
                         f"need {MIN_CLUSTERS_FOR_SUFFICIENCY}")

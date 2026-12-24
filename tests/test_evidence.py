@@ -95,3 +95,19 @@ def test_source_classification_and_weights():
     assert source_weight(Q.primary_data, None, True) > source_weight(Q.blog, None, True)
     assert source_weight(Q.news, None, False) < source_weight(Q.news, None, True)        # snippet-only penalty
     assert source_weight(Q.news, None, True, 2) < source_weight(Q.news, None, True, 0)   # injection penalty
+
+
+def test_zero_high_quality_share_always_produces_weak_source_warning():
+    from backend.evalmetrics import auto_metrics
+    from backend.report import build_report
+
+    # Institutional + preprint sources have weight >= 0.5 (0.63 and 0.54) yet high_quality_share == 0.0.
+    s = run(mk([("S1", "bath.ac.uk", Q.institutional), ("S2", "arxiv.org", Q.preprint)],
+               [("S1", "Result A.", Stance.supports, ""),
+                ("S2", "Result B.", Stance.opposes, "")]))
+    assert max(c.weight for c in s.claims) >= 0.5
+    assert auto_metrics(s)["high_quality_share"] == 0.0
+    assert any(n.startswith("weak_sources:") for n in s.evidence.notes)
+    md = build_report(s, "## Summary\n\nSummary [C1][C2].")
+    assert md.startswith("> **Warning: weak sources.**")
+    assert "high_quality_share is 0.0" in md
