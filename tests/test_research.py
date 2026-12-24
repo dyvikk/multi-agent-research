@@ -162,6 +162,116 @@ def test_excerpts_strip_embedded_chinese_leak_t1_s4():
     assert "When people invest money and effort into a treatment" in out
 
 
+def test_excerpts_parent_scoring_preserves_e1_s6_and_s8_findings():
+    e1_terms = query_terms(
+        "Does intermittent fasting improve long-term health outcomes compared with standard calorie restriction?",
+        [
+            "What are the primary physiological differences between intermittent fasting and continuous calorie restriction?",
+            "How do adherence rates and long-term sustainability compare between intermittent fasting and standard calorie restriction?",
+            "What do long-term clinical trials show regarding cardiovascular health, metabolic health, and longevity?",
+        ],
+        [
+            "intermittent fasting vs continuous calorie restriction long term health outcomes",
+            "intermittent fasting no superior to calorie restriction weight loss health trials",
+            "historical dietary restriction clinical trials long term efficacy base rate",
+            "metabolic adaptations intermittent fasting versus calorie restriction",
+        ],
+    )
+    # Real e1 S6 (3383200126d1) paragraphs including the BMJ network meta-analysis (C11).
+    s6_text = "\n\n".join([
+        (
+            "**Bottom line:** current evidence does **not** suggest that intermittent fasting is **likely to "
+            "improve long-term cardiometabolic health for most adults more than standard continuous calorie "
+            "restriction**. The best comparative evidence points to **rough parity overall**, with **some "
+            "regimen-specific advantages**—especially for alternate-day fasting or 4:3 fasting in some "
+            "studies—but not a class-wide superiority signal. That conclusion is strongest if “long-term” means "
+            "**about 12 months or more** and especially if it means **durable cardiometabolic benefit beyond "
+            "weight loss**, rather than short-term biomarker changes. It is even firmer if “long-term "
+            "cardiometabolic health” means **hard clinical outcomes** such as incident type 2 diabetes, "
+            "myocardial infarction, stroke, cardiovascular death, or all-cause mortality, because trials "
+            "powered for those endpoints are still largely absent."
+        ),
+        (
+            "The strongest recent synthesis is a 2025 \\*BMJ* network meta-analysis of **99 randomized "
+            "trials** including **6,582 adults**, which compared alternate-day fasting, time-restricted "
+            "eating, whole-day fasting, continuous energy restriction, and ad-libitum diets on **intermediate "
+            "cardiometabolic outcomes**. It found that all structured dieting approaches beat ad-libitum eating "
+            "for weight loss, but **alternate-day fasting was the only intermittent fasting strategy that "
+            "showed a benefit over continuous energy restriction for body weight**, and that advantage was "
+            "**small** at about **1.29 kg** on average. The same review found **no differences** between "
+            "intermittent fasting, continuous energy restriction, and ad-libitum diets for **HbA1c** or **HDL "
+            "cholesterol**, and its overall conclusion was that intermittent fasting diets have **similar "
+            "benefits** to continuous energy restriction for weight loss and cardiometabolic risk factors, with "
+            "longer-duration trials still needed."
+        ),
+        (
+            "That broad-parity conclusion is reinforced by two other 2025 syntheses. A meta-analysis in "
+            "\\*Obesity Reviews* restricted to trials lasting **at least 6 months** found that, compared with "
+            "continuous calorie restriction, intermittent fasting modestly reduced **fat mass**, **body-fat "
+            "percentage**, and **diastolic blood pressure**, and slightly increased **HDL**, but showed **no "
+            "other significant advantages**; the authors concluded the two strategies are **comparably "
+            "effective** for body weight, adiposity, and cardiometabolic health markers."
+        ),
+        (
+            "Another useful trial is the 2023 \\*Nature Medicine* study in adults at increased risk of type 2 "
+            "diabetes, which tested a hybrid regimen: intermittent fasting plus **early time-restricted "
+            "eating** versus calorie restriction and standard care. At **6 months**, the early-timed fasting "
+            "approach improved **postprandial glucose tolerance** more than calorie restriction, but the "
+            "between-group differences were **lost by month 18**."
+        ),
+    ])
+    s6_ex = select_excerpts(s6_text, e1_terms, max_chars=2500)
+    assert sum(len(c) for c in s6_ex) <= 2500
+    assert "no differences** between intermittent fasting" in " ".join(s6_ex)
+
+    # Real e1 S8 (3383200126d1) paragraphs including Background, Methods, Results (C13/C14), Conclusion.
+    s8_text = "\n\n".join([
+        (
+            "**Background:** Intermittent fasting has gained increasing attention as an alternative to "
+            "continuous calorie restriction for adults with overweight or obesity. Although short-term weight "
+            "loss has been widely reported, its long-term effectiveness and ability to maintain weight "
+            "reduction remain uncertain. This systematic review and meta-analysis evaluated whether "
+            "intermittent fasting produces sustained weight loss over approximately 12 months or longer and "
+            "whether it offers an advantage over conventional energy-restriction strategies."
+        ),
+        (
+            "**Methods:** The review followed PRISMA 2020 principles. Twelve bibliographic databases, "
+            "multidisciplinary platforms, and trial registries were searched from inception through 28 August "
+            "2026 without publication-year restriction. Randomized controlled trials and eligible prospective "
+            "long-term follow-up studies involving adults aged 18 years or older with overweight or obesity were "
+            "included. Interventions comprised alternate-day fasting, intermittent energy restriction, 5:2 and "
+            "4:3 regimens, and time-restricted eating. The primary outcome was change in body weight at "
+            "approximately 12 months. Random-effects meta-analysis was used, with active calorie-restriction "
+            "comparators analyzed separately from usual-care and passive controls."
+        ),
+        (
+            "**Results:** Fifteen studies published between 2012 and 2026 were included, representing diverse "
+            "fasting strategies, populations, and follow-up periods. Six randomized comparisons contributed "
+            "directly to the primary comparator-restricted meta-analysis. Intermittent fasting produced a small "
+            "but statistically significant additional reduction in body weight compared with active calorie "
+            "restriction, with a pooled mean difference of −1.17 kg (95% CI −2.24 to −0.10; I²=0%). Most "
+            "individual trials showed no statistically significant superiority of intermittent fasting, while the "
+            "4:3 regimen produced the clearest advantage, with approximately 2.9 kg greater weight loss at 12 "
+            "months. Long-term maintenance studies suggested that weight loss could persist after active "
+            "intervention, although attrition and adherence were important limitations. Overall methodological "
+            "quality was characterized mainly by some concerns, particularly missing outcome data and "
+            "deviations from intended dietary regimens."
+        ),
+        (
+            "**Conclusion:** Intermittent fasting is a valid long-term dietary option for adults with "
+            "overweight or obesity and may provide a modest additional weight-loss benefit compared with "
+            "continuous calorie restriction. However, current evidence does not support universal superiority. "
+            "Its clinical value likely depends on fasting strategy, adherence, intervention intensity, patient "
+            "preference, and long-term sustainability in routine clinical practice settings."
+        ),
+    ])
+    s8_ex = select_excerpts(s8_text, e1_terms, max_chars=2500)
+    s8_joined = " ".join(s8_ex)
+    assert sum(len(c) for c in s8_ex) <= 2500
+    assert "small but statistically significant additional reduction in body weight" in s8_joined
+    assert "4:3 regimen produced the clearest advantage" in s8_joined
+
+
 def test_trailing_bracket_url_cleanup():
     dirty = "https://masterofcode.com/blog/generative-ai-for-data-analytics]"
     clean = "https://masterofcode.com/blog/generative-ai-for-data-analytics"

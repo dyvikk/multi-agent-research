@@ -124,13 +124,20 @@ def select_excerpts(text: str, query_terms: set[str], max_chars: int = 2500,
     paras = [p for p in english_paras if not _is_boilerplate(p)] or english_paras
     if not paras:
         return _split_word_boundary(text.strip(), max_chars)[:1] if text.strip() else []
-    chunks = [chunk for p in paras for chunk in _split_long_paragraph(p, max_para_chars)]
-    scored = [(len(_terms(c) & query_terms), i, c) for i, c in enumerate(chunks)]
-    ranked = sorted(scored, key=lambda t: (-t[0], t[1]))
+    # Score each paragraph on its full text before splitting so sentence-boundary chunking
+    # never penalizes a long relevant paragraph relative to shorter unsplit paragraphs.
+    scored: list[tuple[int, int, int, str]] = []
+    idx = 0
+    for p in paras:
+        parent_hits = len(_terms(p) & query_terms)
+        for chunk in _split_long_paragraph(p, max_para_chars):
+            scored.append((parent_hits, len(_terms(chunk) & query_terms), idx, chunk))
+            idx += 1
+    ranked = sorted(scored, key=lambda t: (-t[0], -t[1], t[2]))
     if ranked[0][0] == 0:  # nothing overlaps: fall back to the opening of the page
-        ranked = sorted(scored, key=lambda t: t[1])
+        ranked = sorted(scored, key=lambda t: t[2])
     picked, used = [], 0
-    for score, i, p in ranked:
+    for _, _, i, p in ranked:
         if used + len(p) > max_chars:
             continue
         picked.append((i, p))
