@@ -8,7 +8,9 @@ Given the research question below, do three things.
    - "value_laden": depends on values as well as facts.
 2. Break it into 2-5 subquestions.
 3. Write 4-6 web search queries. Include at least one with purpose "supporting", one "opposing"
-   (evidence against the obvious answer), and one "base_rate" (how comparable past cases turned out).
+   (evidence against the obvious answer), and one "base_rate" (comparable past outcomes anchored to
+   the question's specific domain and subject — avoid generic analogies like "historical technology"
+   or unrelated fields that pull off-topic PDFs).
    Queries must be short keyword-style (max 12 words) and must not assume the answer.
 
 Research question: {{question}}

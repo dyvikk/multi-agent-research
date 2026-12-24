@@ -5,7 +5,7 @@ from tavily import errors as tavily_errors
 from backend.providers.base import ProviderUnavailable, QuotaExceeded
 from backend.research.excerpts import query_terms, select_excerpts
 from backend.research.source_quality import classify_domain
-from backend.research.web_search import TavilySearcher, canonicalize_url, select_results
+from backend.research.web_search import TavilySearcher, canonicalize_url, clean_url, select_results
 from backend.schemas import SourceQuality as Q
 from backend.storage import Store
 
@@ -38,7 +38,41 @@ def test_source_quality():
     assert classify_domain("https://arxiv.org/abs/1") == Q.preprint      # not peer_reviewed
     assert classify_domain("https://www.bls.gov/ooh/") == Q.primary_data
     assert classify_domain("https://www.nature.com/x") == Q.peer_reviewed
+    assert classify_domain("https://link.springer.com/article/10.1007/s11894-026-01047-0") == Q.peer_reviewed
+    assert classify_domain("https://www.frontiersin.org/journals/pain-research/articles/10.3389/fpain.2022.961304/pdf") == Q.peer_reviewed
+    assert classify_domain("https://onlinelibrary.wiley.com/doi/10.1002/test") == Q.peer_reviewed
+    assert classify_domain("https://www.sciencedirect.com/science/article/pii/123") == Q.peer_reviewed
+    assert classify_domain(
+        "https://sir.senate.ca.gov/sites/sir.senate.ca.gov/files/mgi-jobs-lost-jobs-gained-report-december-6-2017.pdf"
+    ) == Q.vendor
     assert classify_domain("https://random-blog.io/p") == Q.unknown
+
+
+def test_excerpts_filter_markdown_nav_and_url_boilerplate():
+    text = "\n\n".join([
+        "#### IN A TIME OF AUTOMATION DECEMBER 2017",
+        "[![Image 5](https://i1.rgstatic.net/publication/40035257/smallpreview.png)](https://www.researchgate.net/)",
+        "[Download full-text PDF](https://www.researchgate.net/profile/Author/publication/40035257/paper.pdf)",
+        "Forty five patients with osteoarthritis were recruited for a randomised double-blind placebo-controlled crossover trial of copper bracelets.",
+    ])
+    ex = select_excerpts(text, query_terms("copper bracelets osteoarthritis trial", [], []), max_chars=500)
+    assert len(ex) == 1
+    assert "Forty five patients" in ex[0]
+
+
+def test_excerpts_fallback_when_all_lines_are_boilerplate():
+    text = "[Download full-text PDF](https://www.researchgate.net/publication/12345/paper.pdf)"
+    ex = select_excerpts(text, query_terms("paper", [], []), max_chars=500)
+    assert ex == [text]
+
+
+def test_trailing_bracket_url_cleanup():
+    dirty = "https://masterofcode.com/blog/generative-ai-for-data-analytics]"
+    clean = "https://masterofcode.com/blog/generative-ai-for-data-analytics"
+    assert clean_url(dirty) == clean
+    assert canonicalize_url(dirty) == canonicalize_url(clean)
+    chosen = select_results([[{"url": dirty, "score": 0.9}]], max_sources=2)
+    assert chosen[0]["url"] == clean
 
 
 def test_search_cache_roundtrip(tmp_path):

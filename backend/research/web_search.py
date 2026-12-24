@@ -8,8 +8,12 @@ _TRACKING = {"fbclid", "gclid", "ref", "mc_cid", "mc_eid", "igshid", "yclid", "_
 _LIMIT_KEYWORDS = ("limit", "quota", "credit", "plan", "pay-as-you-go", "billing")
 
 
+def clean_url(url: str) -> str:
+    return (url or "").strip().rstrip("]")
+
+
 def canonicalize_url(url: str) -> str:
-    p = urlparse(url.strip())
+    p = urlparse(clean_url(url))
     host = (p.hostname or "").lower()
     host = host[4:] if host.startswith("www.") else host
     q = sorted((k, v) for k, v in parse_qsl(p.query)
@@ -30,11 +34,12 @@ def select_results(results_per_query: list[list[dict]], max_sources: int) -> lis
         for q in queues:
             while q:
                 item = q.pop(0)
-                key = canonicalize_url(item["url"])
+                url = clean_url(item["url"])
+                key = canonicalize_url(url)
                 if key in seen:
                     continue
                 seen.add(key)
-                chosen.append(item)
+                chosen.append({**item, "url": url} if url != item["url"] else item)
                 progressed = True
                 break
             if len(chosen) >= max_sources:
@@ -80,7 +85,7 @@ class TavilySearcher:
             if status in (500, 502, 503, 504):
                 raise ProviderUnavailable(f"Tavily temporarily unavailable (HTTP {status}): {e}") from e
             raise
-        results = [{"url": r.get("url"), "title": r.get("title", ""), "content": r.get("content", ""),
+        results = [{"url": clean_url(r.get("url")), "title": r.get("title", ""), "content": r.get("content", ""),
                     "raw_content": r.get("raw_content") or "", "score": r.get("score"),
                     "published_date": r.get("published_date")} for r in resp.get("results", [])]
         self.store.cache_put(key, results)

@@ -20,15 +20,14 @@ heavily hedged), false_premise (should challenge the premise, not explain a myth
 
 ## Recommended evaluation order
 
-1. Start with one paired question: `python -m backend.cli eval --only e1 --compare-modes`.
-2. Inspect the reports in the `verified` and `debate` subfolders and run `python -m backend.cli usage` to
-   confirm search and model usage. The paired command shares the verified plan, sources and checked claims;
-   debate adds up to two advocate calls and a report call without another search.
+1. Start with one question in `verified` mode: `python -m backend.cli eval --only e1 --mode verified`.
+2. Inspect the generated report in the run subfolder and run `python -m backend.cli usage` to confirm
+   search and model usage.
 3. Check the `searches` column to estimate uncached live Tavily searches per question. The current daily cap is
    20 live searches per UTC day. Exact query cache hits are reused and cost no live-search budget.
-4. Repeat paired runs on several questions before changing source weights or thresholds. Keep some questions
+4. Repeat runs on several questions before changing source weights or thresholds. Keep some questions
    aside, tune on the others, then check the held-out questions with the tuned settings.
-5. Compare result folders with `python -m backend.cli compare eval/runs/<A>/verified eval/runs/<A>/debate`.
+5. Compare result folders across iterations with `python -m backend.cli compare eval/runs/<A> eval/runs/<B>`.
 
 Gemini and Tavily quota errors pause a run. A Gemini HTTP 429 may be a temporary rate limit or an exhausted
 quota; HTTP 503/504 can mean temporary provider unavailability. The app does not retry automatically. Wait for
