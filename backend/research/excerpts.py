@@ -34,13 +34,59 @@ def _is_boilerplate(p: str) -> bool:
     return False
 
 
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _split_word_boundary(text: str, max_chars: int) -> list[str]:
+    """Last-resort split on whitespace when a single sentence exceeds max_chars."""
+    words = text.split()
+    chunks: list[str] = []
+    cur = ""
+    for w in words:
+        candidate = f"{cur} {w}" if cur else w
+        if cur and len(candidate) > max_chars:
+            chunks.append(cur)
+            cur = w
+        else:
+            cur = candidate
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _split_long_paragraph(p: str, max_para_chars: int) -> list[str]:
+    """Split a paragraph longer than max_para_chars at sentence boundaries (no mid-word cuts)."""
+    if len(p) <= max_para_chars:
+        return [p]
+    sentences = [s.strip() for s in _SENTENCE_SPLIT_RE.split(p) if s.strip()]
+    chunks: list[str] = []
+    cur = ""
+    for sent in sentences:
+        if len(sent) > max_para_chars:
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            chunks.extend(_split_word_boundary(sent, max_para_chars))
+            continue
+        candidate = f"{cur} {sent}" if cur else sent
+        if cur and len(candidate) > max_para_chars:
+            chunks.append(cur)
+            cur = sent
+        else:
+            cur = candidate
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
 def select_excerpts(text: str, query_terms: set[str], max_chars: int = 2500,
                     max_para_chars: int = 800) -> list[str]:
     raw_paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text) if len(p.strip()) >= 40]
     paras = [p for p in raw_paras if not _is_boilerplate(p)] or raw_paras
     if not paras:
-        return [text[:max_chars]] if text.strip() else []
-    scored = [(len(_terms(p) & query_terms), i, p[:max_para_chars]) for i, p in enumerate(paras)]
+        return _split_word_boundary(text.strip(), max_chars)[:1] if text.strip() else []
+    chunks = [chunk for p in paras for chunk in _split_long_paragraph(p, max_para_chars)]
+    scored = [(len(_terms(c) & query_terms), i, c) for i, c in enumerate(chunks)]
     ranked = sorted(scored, key=lambda t: (-t[0], t[1]))
     if ranked[0][0] == 0:  # nothing overlaps: fall back to the opening of the page
         ranked = sorted(scored, key=lambda t: t[1])
