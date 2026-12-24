@@ -139,6 +139,29 @@ def test_excerpts_pure_non_english_returns_empty():
     assert select_excerpts(text, query_terms("copper bracelets", [], []), max_chars=2500) == []
 
 
+def test_excerpts_strip_embedded_chinese_leak_t1_s4():
+    text = (
+        "Many copper bracelet wearers genuinely report feeling better after starting use, "
+        "but research attributes these improvements to the **placebo effect** rather than "
+        "physiological mechanisms.心理学家 estimate that placebo responses account for 30-40% "
+        "of perceived治疗效果 in pain management studies. When people invest money and effort "
+        "into a treatment, their brains often generate subjective improvements regardless of "
+        "the treatment's actual efficacy."
+    )
+    terms = query_terms(
+        "Does wearing copper bracelets relieve arthritis pain?",
+        [],
+        ["copper bracelets placebo effect arthritis pain"],
+    )
+    ex = select_excerpts(text, terms, max_chars=2500)
+    assert len(ex) == 1
+    out = ex[0]
+    assert "心理学家" not in out
+    assert "治疗效果" not in out
+    assert "**placebo effect** rather than physiological mechanisms." in out
+    assert "When people invest money and effort into a treatment" in out
+
+
 def test_trailing_bracket_url_cleanup():
     dirty = "https://masterofcode.com/blog/generative-ai-for-data-analytics]"
     clean = "https://masterofcode.com/blog/generative-ai-for-data-analytics"

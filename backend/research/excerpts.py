@@ -11,8 +11,10 @@ _MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _MD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _URL_RE = re.compile(r"https?://\S+")
 # CJK, Kana, Hangul, Cyrillic, Arabic, Devanagari, Thai scripts (not Latin accented chars or currency).
-_NON_LATIN_RE = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f"
-                           r"\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+_NON_LATIN_CLASS = (r"[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f"
+                     r"\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+_NON_LATIN_RE = re.compile(_NON_LATIN_CLASS)
+_NON_LATIN_RUN_RE = re.compile(rf"{_NON_LATIN_CLASS}+")
 
 
 def _is_non_english_script(p: str) -> bool:
@@ -50,6 +52,22 @@ def _is_boilerplate(p: str) -> bool:
 
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+_MIXED_SCRIPT_SPLIT_RE = re.compile(rf"(?<=[.!?])(?:\s+|(?={_NON_LATIN_CLASS}))")
+
+
+def _strip_non_english_sentences(p: str) -> str:
+    """Drop sentences with heavy non-Latin script or multiple embedded non-Latin fragments,
+    while preserving surrounding English sentences and single foreign words."""
+    if not _NON_LATIN_RE.search(p):
+        return p
+    if _is_non_english_script(p):
+        return ""
+    sentences = [s.strip() for s in _MIXED_SCRIPT_SPLIT_RE.split(p) if s.strip()]
+    kept = [
+        s for s in sentences
+        if not _is_non_english_script(s) and len(_NON_LATIN_RUN_RE.findall(s)) < 2
+    ]
+    return " ".join(kept)
 
 
 def _split_word_boundary(text: str, max_chars: int) -> list[str]:
@@ -97,7 +115,10 @@ def _split_long_paragraph(p: str, max_para_chars: int) -> list[str]:
 def select_excerpts(text: str, query_terms: set[str], max_chars: int = 2500,
                     max_para_chars: int = 800) -> list[str]:
     raw_paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text) if len(p.strip()) >= 40]
-    english_paras = [p for p in raw_paras if not _is_non_english_script(p)]
+    english_paras = [
+        cleaned for p in raw_paras
+        if len(cleaned := _strip_non_english_sentences(p)) >= 40
+    ]
     if not english_paras:
         return []
     paras = [p for p in english_paras if not _is_boilerplate(p)] or english_paras
