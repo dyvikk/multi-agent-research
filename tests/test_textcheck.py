@@ -97,3 +97,19 @@ def test_adjacent_negation_in_margin_does_not_flag_quote():
     src = "Analysts did not expect a drop. Employment grew 23 percent from 2023 to 2033."
     m = find_quote("Employment grew 23 percent from 2023 to 2033", src)
     assert m.status == "found" and "negation_mismatch" not in m.flags
+
+
+def test_contraction_negation_survives_normalization_in_find_quote():
+    src = "The trial found that the treatment didn't reduce mortality in the study group."
+    # Exact contraction quote must NOT false-positive.
+    same = find_quote("the treatment didn't reduce mortality in the study group", src)
+    assert same.status == "found" and "negation_mismatch" not in same.flags
+    # Quote expanded to "did not" must match "didn't".
+    expanded = find_quote("the treatment did not reduce mortality in the study group", src)
+    assert expanded.status == "found" and "negation_mismatch" not in expanded.flags
+    # Quote dropping the contracted negation MUST be flagged.
+    dropped = find_quote("the treatment did reduce mortality in the study group", src)
+    assert dropped.status == "found" and "negation_mismatch" in dropped.flags
+    assert negation_count("it isn t growing") == 1
+    assert negation_count("they ca n t scale") == 0  # sanity: only standard contraction tokens
+    assert negation_count("they can t scale") == 1
