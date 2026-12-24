@@ -10,6 +10,20 @@ _MD_IMAGE_LINK_RE = re.compile(r"\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)")
 _MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _MD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _URL_RE = re.compile(r"https?://\S+")
+# CJK, Kana, Hangul, Cyrillic, Arabic, Devanagari, Thai scripts (not Latin accented chars or currency).
+_NON_LATIN_RE = re.compile(r"[\u0400-\u04ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f"
+                           r"\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
+
+
+def _is_non_english_script(p: str) -> bool:
+    """True when a line is dominated by or leaks substantial non-Latin script text."""
+    non_latin = len(_NON_LATIN_RE.findall(p))
+    if non_latin == 0:
+        return False
+    letters = sum(1 for ch in p if ch.isalpha())
+    if letters == 0:
+        return False
+    return non_latin >= 4 or (non_latin / letters) > 0.2
 
 
 def _terms(text: str) -> set[str]:
@@ -82,7 +96,10 @@ def _split_long_paragraph(p: str, max_para_chars: int) -> list[str]:
 def select_excerpts(text: str, query_terms: set[str], max_chars: int = 2500,
                     max_para_chars: int = 800) -> list[str]:
     raw_paras = [p.strip() for p in re.split(r"\n\s*\n|\n", text) if len(p.strip()) >= 40]
-    paras = [p for p in raw_paras if not _is_boilerplate(p)] or raw_paras
+    english_paras = [p for p in raw_paras if not _is_non_english_script(p)]
+    if not english_paras:
+        return []
+    paras = [p for p in english_paras if not _is_boilerplate(p)] or english_paras
     if not paras:
         return _split_word_boundary(text.strip(), max_chars)[:1] if text.strip() else []
     chunks = [chunk for p in paras for chunk in _split_long_paragraph(p, max_para_chars)]

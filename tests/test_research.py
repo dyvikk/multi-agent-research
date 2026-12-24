@@ -109,6 +109,25 @@ def test_excerpts_split_long_paragraph_e1_s8_without_mid_word_cuts():
     assert all(chunk in abstract for chunk in ex)
 
 
+def test_excerpts_filter_non_english_script_leaks():
+    text = "\n\n".join([
+        "A randomized double-blind trial found copper bracelets did not relieve arthritis pain.",
+        "这是一项关于铜手链治疗关节炎疼痛效果的随机双盲临床试验研究结果。",
+        "Mixed paragraph about copper bracelets 临床试验结果没有显著差异 with embedded Chinese text.",
+        "Müller and José reported ₹500 savings in the 2024 follow-up survey on joint health.",
+    ])
+    ex = select_excerpts(text, query_terms("copper bracelets arthritis pain trial", [], []), max_chars=2500)
+    assert len(ex) == 2
+    assert any("randomized double-blind trial" in c for c in ex)
+    assert any("Müller and José" in c for c in ex)
+    assert all("临床试验" not in c for c in ex)
+
+
+def test_excerpts_pure_non_english_returns_empty():
+    text = "这是一项关于铜手链治疗关节炎疼痛效果的随机双盲临床试验研究结果，样本量超过七百名患者。"
+    assert select_excerpts(text, query_terms("copper bracelets", [], []), max_chars=2500) == []
+
+
 def test_trailing_bracket_url_cleanup():
     dirty = "https://masterofcode.com/blog/generative-ai-for-data-analytics]"
     clean = "https://masterofcode.com/blog/generative-ai-for-data-analytics"
