@@ -201,6 +201,26 @@ def test_provider_retry_respects_budget_before_second_request(store):
     assert store.usage_by_session(state.session_id) == {"llm": 1}
 
 
+def test_weak_sources_warning_added_when_no_claim_reaches_half():
+    from backend.report import build_report
+    from backend.schemas import Claim, EvidenceSummary, Source
+
+    s = new_state(QUESTION, mode="verified")
+    s.sources = [Source(id="S1", url="https://blog.example", canonical_url="blog.example", weight=0.25)]
+    s.claims = [Claim(id="C1", text="claim", source_id="S1", quote="q", weight=0.25,
+                      verification_status=VS.supported)]
+    s.evidence = EvidenceSummary(supported_claims=1, total_clusters=1,
+                                 notes=["weak_sources: no verified claim has weight >= 0.5"])
+    md = build_report(s, "## Summary\n\nSome text [C1].")
+    assert md.startswith("> **Warning: weak sources.**")
+    assert "no verified claim in this report has weight >= 0.5" in md.lower()
+
+    # No warning when sources are not weak.
+    s.evidence.notes = []
+    md_strong = build_report(s, "## Summary\n\nSome text [C1].")
+    assert "Warning: weak sources" not in md_strong
+
+
 def test_replay_copies_session_resanitizes_reselects_and_skips_plan_and_search(store):
     orig_llm = FakeLLM()
     orig = run_pipeline(new_state(QUESTION, mode="verified"), orig_llm, FakeSearcher(), store)

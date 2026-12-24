@@ -111,7 +111,11 @@ def build_report(state: ResearchState, body: str) -> str:
     if not cited:
         problems.append("contains no inline citations")
     state.notes += [f"report {p}" for p in problems]
-    out = [body.rstrip()] + _appendix(state, set(cited))
+    out = [body.rstrip()]
+    if state.evidence and any(n.startswith("weak_sources:") for n in state.evidence.notes):
+        out = ["> **Warning: weak sources.** No verified claim in this report has weight >= 0.5; "
+               "treat any conclusions as tentative.", ""] + out
+    out += _appendix(state, set(cited))
     if problems:
         out += ["", "## Citation problems", ""] + [f"- The report {p}." for p in problems]
     return "\n".join(out)
