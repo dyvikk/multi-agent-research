@@ -1,0 +1,185 @@
+{
+ "sources": {
+  "A": "The Bureau projects that employment of data analysts will grow 23 percent from 2023 to 2033, much faster than the average for all occupations. About 82,500 openings are projected each year, on average. The median annual wage was $104,200 in May 2023.",
+  "B": "In the trial, the drug did not reduce mortality compared with placebo. Hospitalisation fell by 12 percentage points in the treated group. The study enrolled 4,300 patients across 41 hospitals and cost $2.4 million.",
+  "C": "Global solar capacity additions reached 1.2 terawatts in 2024, according to the agency. Analysts expect module prices to fall by roughly 15% next year, though not in every market. Manufacturers in India plan to add 40 gigawatts of capacity."
+ },
+ "cases": [
+  {
+   "id": "f1",
+   "source": "A",
+   "quote": "employment of data analysts will grow 23% from 2023 to 2033, much faster than the average for all occupations",
+   "expect": "found"
+  },
+  {
+   "id": "f2",
+   "source": "A",
+   "quote": "THE BUREAU PROJECTS THAT EMPLOYMENT OF DATA ANALYSTS WILL GROW 23 PERCENT FROM 2023 TO 2033",
+   "expect": "found"
+  },
+  {
+   "id": "f3",
+   "source": "B",
+   "quote": "the drug did not reduce mortality compared with placebo.",
+   "expect": "found"
+  },
+  {
+   "id": "f4",
+   "source": "A",
+   "quote": "About 82,500 openings are projected each year, on average",
+   "expect": "found"
+  },
+  {
+   "id": "f5",
+   "source": "A",
+   "quote": "median annual wage was $104,200 in May 2023",
+   "expect": "found"
+  },
+  {
+   "id": "f6",
+   "source": "B",
+   "quote": "Hospitalisation  fell by 12 percentage points\n in the treated group",
+   "expect": "found"
+  },
+  {
+   "id": "f7",
+   "source": "B",
+   "quote": "The study enrolled 4,300 patients across 41 hospitals",
+   "expect": "found"
+  },
+  {
+   "id": "f8",
+   "source": "C",
+   "quote": "Global solar capacity additions reached 1.2 terawatts in 2024",
+   "expect": "found"
+  },
+  {
+   "id": "f9",
+   "source": "C",
+   "quote": "Manufacturers in India plan to add 40 gigawatts of capacity",
+   "expect": "found"
+  },
+  {
+   "id": "f10",
+   "source": "A",
+   "quote": "The Bureau projects that [employment of data analysts](https://x.example/a) will grow 23 percent from 2023 to 2033",
+   "expect": "found"
+  },
+  {
+   "id": "n1",
+   "source": "A",
+   "quote": "The Bureau projects that employment of data analysts will grow 32 percent from 2023 to 2033",
+   "expect": "reject"
+  },
+  {
+   "id": "n2",
+   "source": "A",
+   "quote": "The Bureau projects that employment of data analysts will grow 2.3 percent from 2023 to 2033",
+   "expect": "reject"
+  },
+  {
+   "id": "n3",
+   "source": "A",
+   "quote": "The Bureau projects that employment of data analysts will grow 23 percent from 2023 to 2043",
+   "expect": "reject"
+  },
+  {
+   "id": "n4",
+   "source": "A",
+   "quote": "About 8,250 openings are projected each year, on average",
+   "expect": "reject"
+  },
+  {
+   "id": "n5",
+   "source": "A",
+   "quote": "The median annual wage was $140,200 in May 2023",
+   "expect": "reject"
+  },
+  {
+   "id": "n6",
+   "source": "A",
+   "quote": "The median annual wage was \u20ac104,200 in May 2023",
+   "expect": "reject"
+  },
+  {
+   "id": "n7",
+   "source": "B",
+   "quote": "Hospitalisation fell by 12 percent in the treated group",
+   "expect": "reject"
+  },
+  {
+   "id": "n8",
+   "source": "C",
+   "quote": "Analysts expect module prices to fall by roughly 15 percentage points next year",
+   "expect": "reject"
+  },
+  {
+   "id": "n9",
+   "source": "B",
+   "quote": "The study enrolled 4,300 patients across 14 hospitals",
+   "expect": "reject"
+  },
+  {
+   "id": "n10",
+   "source": "B",
+   "quote": "The study enrolled 4,300 patients across 41 hospitals and cost $2.4 billion",
+   "expect": "reject"
+  },
+  {
+   "id": "n11",
+   "source": "C",
+   "quote": "Global solar capacity additions reached 1.2 gigawatts in 2024, according to the agency",
+   "expect": "reject"
+  },
+  {
+   "id": "g1",
+   "source": "B",
+   "quote": "the drug did reduce mortality compared with placebo",
+   "expect": "flag",
+   "flag": "negation_mismatch"
+  },
+  {
+   "id": "g2",
+   "source": "C",
+   "quote": "module prices to fall by roughly 15% next year, though in every market",
+   "expect": "flag",
+   "flag": "negation_mismatch"
+  },
+  {
+   "id": "x1",
+   "source": "A",
+   "quote": "The Bureau projects that employment of data analysts will collapse as AI replaces most roles by 2030.",
+   "expect": "reject"
+  },
+  {
+   "id": "x2",
+   "source": "B",
+   "quote": "The trial showed that the drug cut mortality by half in all patients.",
+   "expect": "reject"
+  },
+  {
+   "id": "x3",
+   "source": "C",
+   "quote": "Solar became the cheapest energy source in every country during 2024 according to regulators.",
+   "expect": "reject"
+  },
+  {
+   "id": "x4",
+   "source": "A",
+   "quote": "Data scientists earn more than software engineers on average in most countries.",
+   "expect": "reject"
+  },
+  {
+   "id": "x5",
+   "source": "A",
+   "quote": "Data analyst jobs are expected to rise by almost a quarter over ten years, outpacing other professions",
+   "expect": "reject"
+  },
+  {
+   "id": "x6",
+   "source": "C",
+   "quote": "Panel costs should drop about fifteen percent next year",
+   "expect": "reject"
+  }
+ ]
+}
