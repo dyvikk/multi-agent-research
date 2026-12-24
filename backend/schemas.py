@@ -176,7 +176,7 @@ def _now() -> str:
 class ResearchState(BaseModel):
     session_id: str = Field(default_factory=lambda: uuid.uuid4().hex[:12])
     question: str
-    mode: str = "debate"  # "verified" | "debate"
+    mode: str = "verified"  # historical DB rows may have "debate"
     status: RunStatus = RunStatus.queued
     completed_steps: list[str] = Field(default_factory=list)
     plan: Optional[PlannerOutput] = None

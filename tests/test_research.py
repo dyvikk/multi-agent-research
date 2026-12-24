@@ -1,6 +1,11 @@
+import pytest
+import requests
+from tavily import errors as tavily_errors
+
+from backend.providers.base import ProviderUnavailable, QuotaExceeded
 from backend.research.excerpts import query_terms, select_excerpts
 from backend.research.source_quality import classify_domain
-from backend.research.web_search import canonicalize_url, select_results
+from backend.research.web_search import TavilySearcher, canonicalize_url, select_results
 from backend.schemas import SourceQuality as Q
 from backend.storage import Store
 
@@ -42,3 +47,54 @@ def test_search_cache_roundtrip(tmp_path):
     assert st.cache_get(k) is None
     st.cache_put(k, [{"url": "https://x.com"}])
     assert st.cache_get(st.cache_key("query", 5)) == [{"url": "https://x.com"}]
+
+
+def _make_searcher(tmp_path, exc):
+    st = Store(tmp_path / "t.db")
+    searcher = TavilySearcher("unused", st)
+
+    def boom(**kwargs):
+        raise exc
+
+    searcher.client.search = boom
+    return searcher
+
+
+def test_tavily_usage_and_plan_limits_pause(tmp_path):
+    for exc in (
+        tavily_errors.UsageLimitExceededError("rate limit exceeded"),
+        tavily_errors.ForbiddenError("This request exceeds your plan limit"),
+        tavily_errors.ForbiddenError("pay-as-you-go credit exhausted"),
+    ):
+        with pytest.raises(QuotaExceeded):
+            _make_searcher(tmp_path, exc).search("q")
+
+
+def test_tavily_non_limit_forbidden_still_raises(tmp_path):
+    with pytest.raises(tavily_errors.ForbiddenError):
+        _make_searcher(tmp_path, tavily_errors.ForbiddenError("access denied")).search("q")
+
+
+def _http_error(status_code):
+    resp = requests.Response()
+    resp.status_code = status_code
+    return requests.exceptions.HTTPError(f"{status_code} error", response=resp)
+
+
+@pytest.mark.parametrize("exc", [
+    tavily_errors.TimeoutError(60),
+    requests.exceptions.Timeout("read timed out"),
+    requests.exceptions.ConnectionError("dns failure"),
+    _http_error(500),
+    _http_error(502),
+    _http_error(503),
+    _http_error(504),
+])
+def test_tavily_transient_outages_pause(tmp_path, exc):
+    with pytest.raises(ProviderUnavailable):
+        _make_searcher(tmp_path, exc).search("q")
+
+
+def test_tavily_non_5xx_http_error_still_raises(tmp_path):
+    with pytest.raises(requests.exceptions.HTTPError):
+        _make_searcher(tmp_path, _http_error(404)).search("q")

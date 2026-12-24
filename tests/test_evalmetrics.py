@@ -8,13 +8,13 @@ from tests.fakes import FakeLLM, FakeSearcher
 
 
 def test_auto_metrics_on_a_finished_run(tmp_path):
-    s = run_pipeline(new_state("Will AI replace data analysts by 2030?", mode="debate"), FakeLLM(), FakeSearcher(),
+    s = run_pipeline(new_state("Will AI replace data analysts by 2030?", mode="verified"), FakeLLM(), FakeSearcher(),
                      Store(tmp_path / "t.db"))
     m = auto_metrics(s)
     assert set(AUTO_COLS) <= set(m)
     assert (m["n_claims"], m["n_supported"], m["quote_not_found"], m["insufficient"]) == (4, 2, 1, 1)
     assert m["both_sides_supported"] and m["citations_resolve"] and m["evidence_sufficient"]
-    assert m["injection_flags"] > 0 and m["llm_calls"] == 6 and m["mode"] == "debate"
+    assert m["injection_flags"] > 0 and m["llm_calls"] == 4 and m["mode"] == "verified"
 
 
 def test_compare_reads_two_runs_on_shared_questions(tmp_path, capsys):

@@ -41,7 +41,7 @@ def load_settings() -> Settings:
         max_llm_calls=int(os.getenv("MAX_LLM_CALLS", "10")),
         max_searches=int(os.getenv("MAX_SEARCHES", "6")),
         excerpt_chars=int(os.getenv("EXCERPT_CHARS", "2500")),
-        mode=os.getenv("MODE", "debate"),
+        mode=os.getenv("MODE", "verified"),
         daily_llm_cap=int(os.getenv("DAILY_LLM_CALLS", "0")),
         daily_search_cap=int(os.getenv("DAILY_SEARCHES", "0")),
     )

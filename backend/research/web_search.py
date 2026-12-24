@@ -1,10 +1,11 @@
 """Tavily search with SQLite caching, URL canonicalization, dedupe and balanced selection."""
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
-from backend.providers.base import BudgetExceeded, QuotaExceeded
+from backend.providers.base import BudgetExceeded, ProviderUnavailable, QuotaExceeded
 from backend.storage import Store
 
 _TRACKING = {"fbclid", "gclid", "ref", "mc_cid", "mc_eid", "igshid", "yclid", "_hsenc", "_hsmi"}
+_LIMIT_KEYWORDS = ("limit", "quota", "credit", "plan", "pay-as-you-go", "billing")
 
 
 def canonicalize_url(url: str) -> str:
@@ -58,12 +59,27 @@ class TavilySearcher:
             return cached, True
         if not live_allowed:
             raise BudgetExceeded(blocked_reason or "live search not allowed")
-        from tavily.errors import UsageLimitExceededError
+        import requests
+        from tavily.errors import ForbiddenError, TimeoutError as TavilyTimeoutError, UsageLimitExceededError
         try:
             resp = self.client.search(query=query, max_results=self.max_results,
                                       search_depth="basic", include_raw_content=True)
         except UsageLimitExceededError as e:
             raise QuotaExceeded(f"Tavily usage limit: {e}") from e
+        except ForbiddenError as e:
+            # Tavily maps HTTP 432 (plan limit) and 433 (pay-as-you-go limit) to ForbiddenError
+            # alongside genuine 403 permission errors without preserving the status code.
+            msg = str(e).lower()
+            if any(k in msg for k in _LIMIT_KEYWORDS):
+                raise QuotaExceeded(f"Tavily plan/usage limit: {e}") from e
+            raise
+        except (TavilyTimeoutError, requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+            raise ProviderUnavailable(f"Tavily network/timeout error: {e}") from e
+        except requests.exceptions.HTTPError as e:
+            status = getattr(e.response, "status_code", None)
+            if status in (500, 502, 503, 504):
+                raise ProviderUnavailable(f"Tavily temporarily unavailable (HTTP {status}): {e}") from e
+            raise
         results = [{"url": r.get("url"), "title": r.get("title", ""), "content": r.get("content", ""),
                     "raw_content": r.get("raw_content") or "", "score": r.get("score"),
                     "published_date": r.get("published_date")} for r in resp.get("results", [])]

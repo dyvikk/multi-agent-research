@@ -1,8 +1,8 @@
-# Multi-Agent Research & Debate System
+# Multi-Agent Research System
 
 Question -> planner -> Tavily search (cached, deduped, capped) -> sanitize -> excerpts -> **claim extraction**
--> **verification** (quote matching + LLM entailment) -> **evidence weighting** -> [supporting / opposing
-advocates] -> Judge report. Every cited claim maps to a source URL and an exact quote.
+-> **verification** (quote matching + LLM entailment) -> **evidence weighting** -> Judge report.
+Every cited claim maps to a source URL and an exact quote.
 
 ## Setup
 ```bash
@@ -14,20 +14,19 @@ pytest                   # offline tests, no keys needed
 
 ## Run
 ```bash
-python -m backend.cli ask "Will AI replace data analysts by 2030?" --mode debate   # or verified
+python -m backend.cli ask "Will AI replace data analysts by 2030?" --mode verified
 python -m backend.cli resume <id> --extra-calls 2        # budgets are cumulative; raise them explicitly
 python -m backend.cli usage                               # today's ledger vs. optional daily caps
 python -m backend.cli eval --limit 5 --mode verified      # then score manually (eval/CHECKLIST.md)
-python -m backend.cli eval --limit 5 --mode debate
-python -m backend.cli eval --only e1 --compare-modes      # paired: same plan, sources and verified claims
 python -m backend.cli compare eval/runs/<A> eval/runs/<B>
 uvicorn backend.main:app --reload
 ```
 
 ## Modes
 - `verified` (4 LLM calls): plan, extract, verify, report.
-- `debate` (6 LLM calls): adds one supporting and one opposing advocate. **Not proven to help.** Run both modes
-  on the same questions and keep debate only if it wins on the manual columns.
+- `debate` (two advocates, 6 LLM calls) was **removed** after paired evaluation across 5 runs
+  (`eval/runs/paired-20261224/`): it added no new verified evidence, increased LLM calls and 503 pauses,
+  and distorted neutral claims into forced "both sides" framing on one-sided/thin-evidence questions.
 
 ## How claims are checked
 1. Extractor must copy an exact quote from the source text. 2. Quote must be found (fuzzy, normalized) AND its
@@ -42,9 +41,9 @@ pass 1-3 are sent to one batched LLM entailment call. Mechanical failures are fi
 - Paraphrased quotes are rejected by design; unit words outside the known list are not compared.
 - Free-tier quotas change; check current Gemini and Tavily limits. Gemini SDK retries are disabled, so the first
   429 quota/rate-limit response pauses the run, including temporary rate limits. An HTTP 402 for a depleted
-  Gemini prepay balance also pauses it. Temporary Gemini HTTP 503/504 service errors also pause with progress
-  saved. It never auto-resumes; resuming is an explicit user action.
+  Gemini prepay balance also pauses it. Temporary Gemini HTTP 500/502/503/504 and network/timeout errors,
+  as well as Tavily usage/plan limits (HTTP 429/432/433) and transient HTTP 500/502/503/504 or network/timeout
+  errors, also pause with progress saved. It never auto-resumes; resuming is an explicit user action.
 - The app can stop when a provider reports a quota limit, but it cannot force a billing-enabled Google project
   to stay free. For zero-charge use, keep the Gemini project on a no-billing free tier; configure any billing
   spend limit in Google Cloud as a second safeguard.
-- Not yet tested against live Gemini/Tavily.

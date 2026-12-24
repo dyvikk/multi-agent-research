@@ -2,6 +2,7 @@ import json
 import re
 from typing import Type
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
@@ -34,9 +35,11 @@ class GeminiProvider:
         except errors.APIError as e:
             if getattr(e, "code", None) in (402, 429):
                 raise QuotaExceeded(f"Gemini quota/billing limit (HTTP {e.code}): {e}") from e
-            if getattr(e, "code", None) in (503, 504):
+            if getattr(e, "code", None) in (500, 502, 503, 504):
                 raise ProviderUnavailable(f"Gemini temporarily unavailable (HTTP {e.code}): {e}") from e
             raise
+        except (httpx.TransportError, ConnectionError, TimeoutError) as e:
+            raise ProviderUnavailable(f"Gemini network/timeout error: {e}") from e
 
     def generate_text(self, prompt: str, system: str | None = None) -> str:
         return self._call(prompt, types.GenerateContentConfig(system_instruction=system, temperature=0.3)).text or ""

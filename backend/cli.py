@@ -1,8 +1,8 @@
 """CLI (run from the project root):
-  python -m backend.cli ask "question" [--mode verified|debate]
+  python -m backend.cli ask "question" [--mode verified]
   python -m backend.cli resume <id> [--extra-calls N] [--extra-searches N]
   python -m backend.cli show <id> | list | usage
-  python -m backend.cli eval [--limit N] [--only e1,p2,thin_evidence] [--mode verified|debate]
+  python -m backend.cli eval [--limit N] [--only e1,p2,thin_evidence] [--mode verified]
   python -m backend.cli compare <runA_dir> <runB_dir>
 """
 import argparse
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from backend.config import ROOT
 from backend.evalmetrics import AUTO_COLS, MANUAL_COLS, auto_metrics
-from backend.pipeline import MODES, debate_from_verified, resume, run_pipeline
+from backend.pipeline import MODES, resume, run_pipeline
 
 
 def _save_report(state) -> str:
@@ -74,31 +74,6 @@ def _write_eval_result(path: Path, question: dict, state) -> None:
                                 *[metrics[k] for k in AUTO_COLS], *[""] * len(MANUAL_COLS)])
 
 
-def paired_eval(questions: list[dict], runtime, out: Path) -> None:
-    """Run verified once, then compare debate using the exact same verified evidence."""
-    verified_dir, debate_dir = out / "verified", out / "debate"
-    verified_dir.mkdir(parents=True)
-    debate_dir.mkdir()
-    _write_eval_header(verified_dir)
-    _write_eval_header(debate_dir)
-    run = lambda state: run_pipeline(state, runtime.llm, runtime.searcher, runtime.store, runtime.cfg)  # noqa: E731
-    for question in questions:
-        verified = run(runtime.new_state(question["question"], "verified"))
-        _summary(verified)
-        _write_eval_result(verified_dir, question, verified)
-        if verified.status.value != "done":
-            print(f"Skipping debate for {question['id']}: verified run did not finish.")
-            break
-        debate = run(debate_from_verified(verified))
-        _summary(debate)
-        _write_eval_result(debate_dir, question, debate)
-        if debate.status.value == "paused":
-            print("Paused (quota/budget). Rerun remaining questions later with --only.")
-            break
-    print(f"Wrote paired evaluation to {out}; debate reuses each verified run's evidence.")
-    print(f"Compare: python -m backend.cli compare {verified_dir} {debate_dir}")
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -109,7 +84,6 @@ def main() -> None:
     sub.add_parser("list"); sub.add_parser("usage")  # noqa: E702
     e = sub.add_parser("eval"); e.add_argument("--limit", type=int, default=0)  # noqa: E702
     e.add_argument("--only", default=""); e.add_argument("--mode", choices=MODES)  # noqa: E702
-    e.add_argument("--compare-modes", action="store_true")
     c = sub.add_parser("compare"); c.add_argument("a"); c.add_argument("b")  # noqa: E702
     args = ap.parse_args()
 
@@ -141,17 +115,12 @@ def main() -> None:
         print(f"Today (UTC): {rt.store.usage_today('llm')} LLM calls, {rt.store.usage_today('search')} live searches "
               f"(daily caps: llm={rt.settings.daily_llm_cap or 'off'}, search={rt.settings.daily_search_cap or 'off'})")
     elif args.cmd == "eval":
-        if args.compare_modes and args.mode:
-            ap.error("--compare-modes cannot be combined with --mode")
         qs = json.loads((ROOT / "eval" / "questions.json").read_text())
         if args.only:
             keys = set(args.only.split(","))
             qs = [q for q in qs if q["id"] in keys or q["type"] in keys]
         qs = qs[: args.limit] if args.limit else qs
         out = ROOT / "eval" / "runs" / datetime.now().strftime("%Y%m%d-%H%M%S")
-        if args.compare_modes:
-            paired_eval(qs, rt, out)
-            return
         out.mkdir(parents=True)
         with open(out / "scores.csv", "w", newline="") as f:
             w = csv.writer(f)

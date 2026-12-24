@@ -17,7 +17,7 @@ app = FastAPI(title="Multi-Agent Research")
 
 class AskBody(BaseModel):
     question: str = Field(min_length=10, max_length=500)
-    mode: Optional[Literal["verified", "debate"]] = None
+    mode: Optional[Literal["verified"]] = None
 
     @field_validator("question")
     @classmethod

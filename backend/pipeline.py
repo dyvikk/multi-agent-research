@@ -1,9 +1,8 @@
-"""Pipeline: plan -> research -> excerpts -> extract -> verify -> weigh -> [advocates] -> report.
+"""Pipeline: plan -> research -> excerpts -> extract -> verify -> weigh -> report.
 
-Two modes (state.mode):
-  verified: single pass; the Judge/report step sees verified, weighted evidence only.   (4 LLM calls)
-  debate:   adds one supporting and one opposing advocate before the Judge.             (6 LLM calls)
-Debate is unproven to help: compare the modes on the eval set before trusting it.
+Single-pass verified mode (4 LLM calls): the Judge/report step sees verified, weighted evidence
+only. Debate mode (two advocates) was removed after paired evaluation showed it did not improve
+reports (see eval/runs/paired-20261224/).
 
 State is saved after every step. Budgets are cumulative per session across resumes.
 """
@@ -20,14 +19,14 @@ from backend.research.excerpts import query_terms, select_excerpts
 from backend.research.sanitize import clean_attr, sanitize_web_text
 from backend.research.source_quality import classify_domain, domain_of, source_weight
 from backend.research.web_search import canonicalize_url, select_results
-from backend.schemas import (AdvocateCase, Budget, ClaimExtraction, PlannedQuery, PlannerOutput, QueryPurpose,
+from backend.schemas import (Budget, ClaimExtraction, PlannedQuery, PlannerOutput, QueryPurpose,
                              ResearchState, RunStatus, SemanticChecks, Source)
 from backend.storage import Store
 from backend.verification import (apply_semantic, ingest_extraction, pending_claims, run_mechanical,
                                   semantic_items)
 
 PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
-MODES = ("verified", "debate")
+MODES = ("verified",)
 MAX_QUERIES = 8
 
 
@@ -54,7 +53,7 @@ def load_prompt(name: str, **kw: str) -> str:
     return text
 
 
-def new_state(question: str, budget: Budget | None = None, mode: str = "debate") -> ResearchState:
+def new_state(question: str, budget: Budget | None = None, mode: str = "verified") -> ResearchState:
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     return ResearchState(question=question.strip(), budget=budget or Budget(), mode=mode)
@@ -152,40 +151,8 @@ def weigh_step(state: ResearchState, ctx: Ctx) -> None:
     state.evidence = summarize(state)
 
 
-_SIDES = {"pro": ("supporting", "the answer to the question, read literally, is YES / true"),
-          "con": ("opposing", "the answer to the question, read literally, is NO / false")}
-
-
-def advocate_step(state: ResearchState, ctx: Ctx, side: str) -> None:
-    if not state.evidence or not state.evidence.evidence_sufficient:
-        state.notes.append(f"advocate_{side} skipped: evidence insufficient")
-        return
-    name, goal = _SIDES[side]
-    nonce = _nonce()
-    prompt = load_prompt("advocate", side_name=name, side_goal=goal, question=state.question,
-                         question_type=state.plan.question_type.value, nonce=nonce,
-                         evidence=evidence_block(state, nonce))
-    case = ctx.llm.generate_json(prompt, AdvocateCase)
-    case.side = side
-    valid = {c.id for c in state.claims if c.verification_status.value == "supported"}
-    bad = [i for i in case.cited_claim_ids if i not in valid]
-    if bad:
-        state.notes.append(f"advocate_{side} cited invalid claim IDs: {', '.join(bad)}")
-    case.cited_claim_ids = [i for i in case.cited_claim_ids if i in valid]
-    setattr(state, f"{side}_case", case)
-
-
 def _advocates_text(state: ResearchState) -> str:
-    if state.mode != "debate":
-        return "(none: single-pass mode)"
-    if not (state.pro_case or state.con_case):
-        return "(none: advocates skipped due to insufficient evidence)"
-    parts = []
-    for label, case in (("FOR (answer yes)", state.pro_case), ("AGAINST (answer no)", state.con_case)):
-        if case:
-            weak = "; ".join(case.admitted_weaknesses) or "none stated"
-            parts.append(f"{label}:\n{case.argument.strip()}\nAdmitted weaknesses: {weak}")
-    return "\n\n".join(parts)
+    return "(none: single-pass mode)"
 
 
 def report_step(state: ResearchState, ctx: Ctx) -> None:
@@ -203,12 +170,9 @@ def report_step(state: ResearchState, ctx: Ctx) -> None:
 
 
 def steps_for(mode: str):
-    steps = [("plan", plan_step), ("research", research_step), ("excerpts", excerpts_step),
-             ("extract", extract_step), ("verify", verify_step), ("weigh", weigh_step)]
-    if mode == "debate":
-        steps += [("advocate_pro", lambda s, c: advocate_step(s, c, "pro")),
-                  ("advocate_con", lambda s, c: advocate_step(s, c, "con"))]
-    return steps + [("report", report_step)]
+    return [("plan", plan_step), ("research", research_step), ("excerpts", excerpts_step),
+            ("extract", extract_step), ("verify", verify_step), ("weigh", weigh_step),
+            ("report", report_step)]
 
 
 # ---------------- runner ----------------
@@ -248,24 +212,3 @@ def resume(state: ResearchState, llm, searcher, store, cfg: RunConfig | None = N
         state.budget.max_searches += extra_searches
         state.notes.append(f"budget raised on resume: +{extra_llm_calls} LLM calls, +{extra_searches} searches")
     return run_pipeline(state, llm, searcher, store, cfg)
-
-
-def debate_from_verified(state: ResearchState) -> ResearchState:
-    """Build the debate-mode follow-up using exactly the verified run's evidence.
-
-    This is used for a fair mode comparison: planner/search/extraction/verification work is
-    shared, then the debate run adds only its advocates and report. The clone has its own ID.
-    """
-    if state.mode != "verified" or state.status != RunStatus.done or "weigh" not in state.completed_steps:
-        raise ValueError("a completed verified run is required for a paired debate comparison")
-    paired = state.model_copy(deep=True)
-    paired.session_id = new_state(state.question, mode="debate").session_id
-    paired.mode = "debate"
-    paired.status = RunStatus.queued
-    paired.pro_case = None
-    paired.con_case = None
-    paired.report_md = ""
-    paired.errors = []
-    paired.completed_steps = [step for step in paired.completed_steps if step != "report"]
-    paired.notes.append(f"paired comparison reused verified evidence from session {state.session_id}")
-    return paired
