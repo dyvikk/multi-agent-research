@@ -221,6 +221,46 @@ def test_weak_sources_warning_added_when_no_claim_reaches_half():
     assert "Warning: weak sources" not in md_strong
 
 
+def test_neutral_claims_grouped_and_flagged_if_misplaced():
+    from backend.report import build_report, evidence_block, neutral_stance_violations
+    from backend.schemas import Claim, EvidenceSummary, Source, Stance
+
+    s = new_state(QUESTION, mode="verified")
+    s.sources = [Source(id="S1", url="https://bls.gov/a", canonical_url="bls.gov/a", weight=0.9)]
+    s.claims = [
+        Claim(id="C1", text="jobs grow", source_id="S1", quote="q1", stance=Stance.opposes,
+              weight=0.9, verification_status=VS.supported),
+        Claim(id="C2", text="88% use AI", source_id="S1", quote="q2", stance=Stance.neutral,
+              weight=0.9, verification_status=VS.supported),
+    ]
+    s.evidence = EvidenceSummary(supported_claims=2, total_clusters=1, con_clusters=1, con_weight=0.9)
+
+    block = evidence_block(s, "abcd1234")
+    assert "### Supports" in block
+    assert "### Opposes" in block
+    assert "### Context / neutral" in block
+    assert block.index("C1") < block.index("### Context / neutral") < block.index("C2")
+
+    bad_body = (
+        "## Summary\n\nSummary [C1].\n\n"
+        "## Evidence for\n\n(none)\n\n"
+        "## Evidence against\n\nJobs grow [C1] and 88% use AI [C2].\n\n"
+        "## Context\n\n(none)\n"
+    )
+    assert neutral_stance_violations(s, bad_body) == ["cites neutral claim(s) in ## Evidence against: C2"]
+    md_bad = build_report(s, bad_body)
+    assert "## Citation problems" in md_bad
+    assert "neutral claim(s) in ## Evidence against: C2" in md_bad
+
+    good_body = (
+        "## Summary\n\nSummary [C1].\n\n"
+        "## Evidence for\n\n(none)\n\n"
+        "## Evidence against\n\nJobs grow [C1].\n\n"
+        "## Context\n\n88% use AI [C2].\n"
+    )
+    assert neutral_stance_violations(s, good_body) == []
+
+
 def test_replay_copies_session_resanitizes_reselects_and_skips_plan_and_search(store):
     orig_llm = FakeLLM()
     orig = run_pipeline(new_state(QUESTION, mode="verified"), orig_llm, FakeSearcher(), store)

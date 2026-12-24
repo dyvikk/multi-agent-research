@@ -26,5 +26,7 @@ Rules:
 - If the question rests on a premise the verified evidence contradicts, say so directly.
 - If the summary notes say the evidence is one-sided or comes from weak sources, state that.
 - Never state a number or fact that is not in a verified claim.
+- Only cite `supports` claims in `## Evidence for`, only `opposes` claims in `## Evidence against`, and put
+  `neutral` claims in `## Context`. Never place a `neutral` claim under `## Evidence for` or `## Evidence against`.
 
-Structure: ## Summary, ## Evidence for, ## Evidence against, ## Assessment, ## Uncertainties and gaps.
+Structure: ## Summary, ## Evidence for, ## Evidence against, ## Context, ## Assessment, ## Uncertainties and gaps.
