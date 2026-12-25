@@ -14,14 +14,49 @@ The stages run in sequence as one verified workflow; “planner,” “extractor
 
 For the full interactive architecture diagram, see [`docs/diagrams/verified-pipeline.html`](docs/diagrams/verified-pipeline.html) (open locally in a browser).
 
-## Setup
+## Install
+
+The app uses Python packages listed in [`requirements.txt`](requirements.txt) and needs Gemini and Tavily API keys for live research. Choose a Gemini model available to your account; model names and quota availability can change.
+
+### Windows PowerShell
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Open `.env` and set `GEMINI_API_KEY`, `GEMINI_MODEL`, and `TAVILY_API_KEY`. Keep `.env` private; it is ignored by Git.
+
+### macOS / Linux
 
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env     # fill GEMINI_API_KEY, GEMINI_MODEL, TAVILY_API_KEY
-pytest                   # 150 offline tests, no API keys needed
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
 ```
+
+Then edit `.env` with the same three values.
+
+## Quick start
+
+Ask a question from the project directory:
+
+```powershell
+python -m backend.cli ask "Does remote work improve software team productivity?" --mode verified
+```
+
+The command prints a session ID, run status, completed steps, and budget use. A completed run prints the report and saves a Markdown copy under `reports/<session-id>.md`. A quota or provider error pauses the run with progress saved; continue it explicitly with the printed session ID:
+
+```powershell
+python -m backend.cli resume <session-id>
+```
+
+To start the local API instead, run `uvicorn backend.main:app --reload`.
+
+The offline tests need no API keys and can be run with `python -m pytest`.
 
 ## Usage
 
@@ -45,6 +80,8 @@ uvicorn backend.main:app --reload
 4. **Code-assembled report checks:** reports group verified claims into `Evidence for`, `Evidence against`, and `Context`, flag unknown/unverified citations or misplaced `neutral` claims under `## Citation problems`, and prepend a weak-source banner whenever `high_quality_share == 0.0` or no verified claim has `weight >= 0.5`.
 
 ## Verification & Evaluation Results
+
+These are recorded results from controlled local runs, not a live benchmark. Referenced commit IDs exist in Git history. The underlying run folders are ignored by Git, so the exact raw score files are not included in this repository; treat the figures as historical project evidence until the runs are checked in or repeated.
 
 | Evaluation | Metric | Before | After |
 |---|---|---:|---:|
