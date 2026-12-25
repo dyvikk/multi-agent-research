@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1010" width="1180" height="1010" font-family="Segoe UI, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect width="1180" height="1010" rx="14" fill="#ffffff"/>
+<text x="30" y="42" font-size="24" fill="#0f172a" font-weight="700" text-anchor="start">Evidence-first research pipeline</text>
+<text x="30" y="66" font-size="14" fill="#475569" font-weight="400" text-anchor="start">A claim reaches the report's evidence only after code checks its quote and an LLM checks its meaning.</text>
+<rect x="30" y="84" width="16" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="53" y="97" font-size="12" fill="#475569" font-weight="400" text-anchor="start">LLM role</text>
+<rect x="131" y="84" width="16" height="16" rx="4" fill="#e0f2fe" stroke="#0369a1"/>
+<text x="154" y="97" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Deterministic code</text>
+<rect x="302" y="84" width="16" height="16" rx="4" fill="#fef3c7" stroke="#b45309"/>
+<text x="325" y="97" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Hard gate</text>
+<rect x="410" y="84" width="16" height="16" rx="4" fill="#f1f5f9" stroke="#64748b"/>
+<text x="433" y="97" font-size="12" fill="#475569" font-weight="400" text-anchor="start">External / storage</text>
+<rect x="581" y="84" width="16" height="16" rx="4" fill="#fee2e2" stroke="#b91c1c"/>
+<text x="604" y="97" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Excluded</text>
+<circle cx="690" cy="92" r="9" fill="#0f172a"/>
+<text x="690" y="96.5" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">$</text>
+<text x="706" y="97" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Counts against call/search budget</text>
+<text x="30" y="160" font-size="20" fill="#94a3b8" font-weight="700" text-anchor="start">1</text>
+<text x="30" y="180" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">Plan and</text>
+<text x="30" y="197" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">search</text>
+<text x="30" y="300" font-size="20" fill="#94a3b8" font-weight="700" text-anchor="start">2</text>
+<text x="30" y="320" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">Clean the</text>
+<text x="30" y="337" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">sources</text>
+<text x="30" y="440" font-size="20" fill="#94a3b8" font-weight="700" text-anchor="start">3</text>
+<text x="30" y="460" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">Verify</text>
+<text x="30" y="477" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">claims</text>
+<text x="30" y="700" font-size="20" fill="#94a3b8" font-weight="700" text-anchor="start">4</text>
+<text x="30" y="720" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">Write the</text>
+<text x="30" y="737" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start">report</text>
+<path d="M30 235H1150" stroke="#e2e8f0"/>
+<path d="M30 375H1150" stroke="#e2e8f0"/>
+<path d="M30 635H1150" stroke="#e2e8f0"/>
+<rect x="140" y="125" width="180" height="78" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="230" y="152" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">CLI / FastAPI</text>
+<text x="230" y="172" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">ask a question</text>
+<rect x="345" y="125" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="435" y="152" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Pipeline runner</text>
+<text x="435" y="172" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">session + budgets</text>
+<rect x="550" y="125" width="180" height="78" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="640" y="152" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Planner</text>
+<text x="640" y="172" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">balanced search queries</text>
+<circle cx="730" cy="125" r="10" fill="#0f172a"/>
+<text x="730" y="129.5" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">$</text>
+<rect x="755" y="125" width="180" height="78" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="845" y="152" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Tavily search</text>
+<text x="845" y="172" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">web results</text>
+<circle cx="935" cy="125" r="10" fill="#0f172a"/>
+<text x="935" y="129.5" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">$</text>
+<rect x="960" y="125" width="180" height="78" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="1050" y="152" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">SQLite</text>
+<text x="1050" y="172" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">search cache</text>
+<text x="1050" y="189" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">and session state</text>
+<path d="M320 164H342" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M525 164H547" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M730 164H752" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M947 164H957" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M960 177H938" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M845 203V235H230V262" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="140" y="265" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="230" y="292" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Select results</text>
+<text x="230" y="312" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">canonicalize, dedupe,</text>
+<text x="230" y="329" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">balance</text>
+<rect x="345" y="265" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="435" y="292" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Sanitize text</text>
+<text x="435" y="312" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">flag prompt-injection</text>
+<text x="435" y="329" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">attempts</text>
+<rect x="550" y="265" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="640" y="292" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Pick excerpts</text>
+<text x="640" y="312" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">drop boilerplate</text>
+<text x="640" y="329" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">and noise</text>
+<path d="M320 304H342" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M525 304H547" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M640 343V375H230V402" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="755" y="300" font-size="12" fill="#0369a1" font-weight="600" text-anchor="start">replay starts here, from stored sources:</text>
+<text x="755" y="318" font-size="12" fill="#475569" font-weight="400" text-anchor="start">re-sanitize, re-excerpt, then stages 3–4</text>
+<text x="755" y="335" font-size="12" fill="#475569" font-weight="400" text-anchor="start">with zero Tavily calls</text>
+<path d="M745 304H733" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="140" y="405" width="180" height="78" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="230" y="432" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Claim extractor</text>
+<text x="230" y="452" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">atomic claim plus</text>
+<text x="230" y="469" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">continuous quote</text>
+<circle cx="320" cy="405" r="10" fill="#0f172a"/>
+<text x="320" y="409.5" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">$</text>
+<rect x="345" y="405" width="180" height="78" rx="9" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+<text x="435" y="432" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Mechanical checks</text>
+<text x="435" y="452" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">quote, numbers,</text>
+<text x="435" y="469" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">units, negation</text>
+<rect x="550" y="405" width="180" height="78" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="640" y="432" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Entailment check</text>
+<text x="640" y="452" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">judges from the</text>
+<text x="640" y="469" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">quote only</text>
+<circle cx="730" cy="405" r="10" fill="#0f172a"/>
+<text x="730" y="409.5" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">$</text>
+<rect x="755" y="405" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="845" y="432" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Judged claims</text>
+<text x="845" y="452" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">verified or</text>
+<text x="845" y="469" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">insufficient</text>
+<path d="M320 444H342" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M525 444H547" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M730 444H752" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M435 483V527" fill="none" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="445" y="509" font-size="12" fill="#b91c1c" font-weight="600" text-anchor="start">fail (LLM can’t override)</text>
+<rect x="345" y="530" width="180" height="78" rx="9" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="435" y="557" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Excluded claims</text>
+<text x="435" y="577" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">kept with reason,</text>
+<text x="435" y="594" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">listed in the report</text>
+<path d="M845 483V635H230V662" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="140" y="665" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="230" y="692" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Weigh evidence</text>
+<text x="230" y="712" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">source quality</text>
+<text x="230" y="729" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">and recency</text>
+<rect x="345" y="665" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="435" y="692" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Cluster sources</text>
+<text x="435" y="712" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">no double-counting</text>
+<rect x="550" y="665" width="180" height="78" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="640" y="692" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Report writer</text>
+<text x="640" y="712" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">drafts the findings</text>
+<circle cx="730" cy="665" r="10" fill="#0f172a"/>
+<text x="730" y="669.5" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">$</text>
+<rect x="755" y="665" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="845" y="692" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Assemble report</text>
+<text x="845" y="712" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">citations, sections,</text>
+<text x="845" y="729" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">warnings</text>
+<rect x="960" y="665" width="180" height="78" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="1050" y="692" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Markdown report</text>
+<text x="1050" y="712" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">every fact: claim ID,</text>
+<text x="1050" y="729" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">URL, quote</text>
+<path d="M320 704H342" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M525 704H547" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M730 704H752" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M935 704H957" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="845" y="765" font-size="12" fill="#0369a1" font-weight="400" text-anchor="middle">flags bad citations and weak sources</text>
+<rect x="30" y="800" width="1120" height="180" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+<text x="52" y="832" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start">Safe stop and resume</text>
+<text x="52" y="854" font-size="12" fill="#475569" font-weight="400" text-anchor="start">Applies to every step marked $</text>
+<rect x="345" y="875" width="180" height="78" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="435" y="902" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Trigger</text>
+<text x="435" y="922" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">budget spent, quota</text>
+<text x="435" y="939" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">or provider error</text>
+<rect x="550" y="875" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="640" y="902" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Pause</text>
+<text x="640" y="922" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">progress saved</text>
+<text x="640" y="939" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">to the session</text>
+<rect x="755" y="875" width="180" height="78" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="845" y="902" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">You run resume</text>
+<text x="845" y="922" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">raise budget with</text>
+<text x="845" y="939" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">--extra-calls</text>
+<rect x="960" y="875" width="180" height="78" rx="9" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+<text x="1050" y="902" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Runner continues</text>
+<text x="1050" y="922" font-size="12" fill="#475569" font-weight="400" text-anchor="middle">from saved state</text>
+<path d="M525 914H547" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M730 914H752" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M935 914H957" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#a)"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkY2FhZWE2MC0wMTYwLTQxNzUtYjhjYy04NDEzMGNmODliNDEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMAn5IltuPb9rJWtDFt+USgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyZWViZWFkZi1kNjM2LTRkYTItYTE2MS0xYzgwNzQzMTJlMzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNonjYnK0rEXsgdA6TLZWHdqwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg/auaEtu/8sUUbiLjCt/mDCYh6pjiR+WlDN84N8MRhNykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNbZqjGER0TL+BIQ0PQM0v0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICM5JbsVFR6uiAM/ZAUSVp4HSwzny7k6TdE4CIvPEd1SZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GT92Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmRjYWFlYTYwLTAxNjAtNDE3NS1iOGNjLTg0MTMwY2Y4OWI0MS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmZjODg3MTlhLWQ3MTgtNDQzZC05NGE2LTQ4ZTM3MTQxOGU1Y3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD9q5oS27/yxRRuIuMK3+YMJiHqmOJH5aUM3zg3wxGE3KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggsxDby86sXCxyCc47pYtZ6UFi/xEj3sZ4v64o04dcg6CiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggisfr6Mhx4CyjcOL7hPAM4untBF/5sO1SpBrrrO+332B0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAj+psvhRa5arp8SqkCL+M994mJ+fMdzyPiIIRnfYbB7tloFR5Em/E3OFN3q8BCEFDk4Wu7qKTgSMYRugMBCD68=</c2pa:manifest></metadata></svg>
