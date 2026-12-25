@@ -9,18 +9,53 @@ Every factual statement in the final report maps to a verified claim ID, a sourc
 ## Architecture
 
 ```mermaid
-flowchart TD
-    Q["Question"] --> P["Planner (LLM)"]
-    P --> R["Search and Fetch (Tavily + SQLite cache)"]
-    R --> S["Sanitize (injection and URL cleanup)"]
-    S --> E["Excerpts (sentence-split, lang and 0-hit filter)"]
-    E --> X["Claim Extraction (LLM, continuous quote)"]
-    X --> M["Mechanical Check (fuzzy match, exact numbers and signs)"]
-    M -->|"pass"| V["Entailment Check (batched LLM, intra-source)"]
-    M -->|"fail (final)"| U["Excluded (quote_not_found / insufficient)"]
-    V --> W["Weigh and Cluster (domain, origin, stats)"]
-    W --> G["Report Writer (LLM + code appendix and warnings)"]
+flowchart LR
+    subgraph Entry["1 · Start and control"]
+        CLI["CLI / FastAPI"] --> RUN["Pipeline runner"]
+        RUN --> PLAN["Planner · LLM\nBuild balanced search queries"]
+    end
+
+    subgraph Research["2 · Gather source material"]
+        PLAN --> SEARCH["Search adapter · Tavily"]
+        CACHE[("SQLite\nsearch cache + session state")]
+        SEARCH <--> CACHE
+        SEARCH --> SELECT["Canonicalize, deduplicate\nand balance results"]
+        SELECT --> CLEAN["Sanitize source text\nand flag injection attempts"]
+        CLEAN --> EXCERPT["Select relevant excerpts\nremove boilerplate and noise"]
+    end
+
+    subgraph Claims["3 · Extract and verify claims"]
+        EXCERPT --> EXTRACT["Claim extractor · LLM\nClaim + continuous source quote"]
+        EXTRACT --> MECH{"Mechanical checks\nquote · numbers · units · negation"}
+        MECH -->|"fail: excluded"| EXCLUDED["Excluded claims\nwith reason"]
+        MECH -->|"pass"| ENTAIL["Entailment verifier · LLM\nJudge only from matched quote"]
+        ENTAIL --> VERIFIED["Verified / insufficient claims"]
+    end
+
+    subgraph Synthesis["4 · Synthesize and deliver"]
+        VERIFIED --> WEIGHT["Weight evidence\nsource quality + recency"]
+        WEIGHT --> CLUSTER["Cluster related sources\navoid duplicate evidence"]
+        CLUSTER --> REPORT["Report writer · LLM"]
+        EXCLUDED --> ASSEMBLE["Code assembles report\nsections · citations · warnings"]
+        REPORT --> ASSEMBLE
+        ASSEMBLE --> OUT["Markdown report\nsummary · evidence · uncertainty\nsource quotes · excluded claims"]
+    end
+
+    subgraph Runtime["Shared runtime safeguards"]
+        BUDGET["Call/search budgets"]
+        PAUSE["Provider failure or budget stop\nsave progress; explicit resume"]
+    end
+    RUN -. "checks" .-> BUDGET
+    PLAN -.-> BUDGET
+    SEARCH -.-> BUDGET
+    EXTRACT -.-> BUDGET
+    ENTAIL -.-> BUDGET
+    REPORT -.-> BUDGET
+    BUDGET -. "stop safely" .-> PAUSE
+    PAUSE -. "resume saved session" .-> RUN
 ```
+
+The stages run in sequence as one verified workflow; “planner,” “extractor,” “verifier,” and “report writer” are distinct LLM roles, not independent agents searching in parallel. Mechanical quote and number failures are final. Only claims that pass those checks reach entailment review. The report is assembled with code checks so citations, exclusions, and weak-source warnings stay visible.
 
 For the full interactive architecture diagram, see [`docs/diagrams/verified-pipeline.html`](docs/diagrams/verified-pipeline.html) (open locally in a browser).
 
