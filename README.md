@@ -9,17 +9,17 @@ Every factual statement in the final report maps to a verified claim ID, a sourc
 ## Architecture
 
 ```mermaid
-flowchart LR
-    Q["Question"] --> P["Planner<br/>(LLM)"]
-    P --> R["Search & Fetch<br/>(Tavily + SQLite cache)"]
-    R --> S["Sanitize<br/>(injection & URL cleanup)"]
-    S --> E["Excerpts<br/>(sentence-split, lang & 0-hit filter)"]
-    E --> X["Claim Extraction<br/>(LLM, continuous quote)"]
-    X --> M["Mechanical Check<br/>(fuzzy match, exact numbers & signs)"]
-    M -->|"pass"| V["Entailment Check<br/>(batched LLM, intra-source)"]
-    M -->|"fail (final)"| U["Excluded<br/>(quote_not_found / insufficient)"]
-    V --> W["Weigh & Cluster<br/>(domain, origin, stats)"]
-    W --> G["Report Writer<br/>(LLM + code appendix & warnings)"]
+flowchart TD
+    Q["Question"] --> P["Planner (LLM)"]
+    P --> R["Search and Fetch (Tavily + SQLite cache)"]
+    R --> S["Sanitize (injection and URL cleanup)"]
+    S --> E["Excerpts (sentence-split, lang and 0-hit filter)"]
+    E --> X["Claim Extraction (LLM, continuous quote)"]
+    X --> M["Mechanical Check (fuzzy match, exact numbers and signs)"]
+    M -->|"pass"| V["Entailment Check (batched LLM, intra-source)"]
+    M -->|"fail (final)"| U["Excluded (quote_not_found / insufficient)"]
+    V --> W["Weigh and Cluster (domain, origin, stats)"]
+    W --> G["Report Writer (LLM + code appendix and warnings)"]
 ```
 
 For the full interactive architecture diagram, see [`docs/diagrams/verified-pipeline.html`](docs/diagrams/verified-pipeline.html) (open locally in a browser).
