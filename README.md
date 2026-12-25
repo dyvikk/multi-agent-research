@@ -4,6 +4,8 @@ Evidence-first research pipeline that plans balanced queries, retrieves and sani
 
 Every factual statement in the final report maps to a verified claim ID, a source URL, and a matched quote.
 
+**Sample output:** [`examples/sample-report.md`](examples/sample-report.md) — a real verified replay report showing the weak-source banner, `Evidence for` / `Evidence against` / `Context` sections, verbatim quote citations, excluded claims, and source clustering.
+
 ## Architecture
 
 ```mermaid
