@@ -6,3 +6,8 @@ data/
 reports/
 eval/runs/
 .pytest_cache/
+.agents/
+.archify/
+docs/diagrams/*.browser-check.json
+docs/diagrams/*.delivery.json
+docs/diagrams/*.finalize*.json
