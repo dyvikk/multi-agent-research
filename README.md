@@ -1,49 +1,88 @@
 # Multi-Agent Research System
 
-Question -> planner -> Tavily search (cached, deduped, capped) -> sanitize -> excerpts -> **claim extraction**
--> **verification** (quote matching + LLM entailment) -> **evidence weighting** -> Judge report.
-Every cited claim maps to a source URL and an exact quote.
+Evidence-first research pipeline that plans balanced queries, retrieves and sanitizes web sources, extracts atomic claims with verbatim quotes, verifies them mechanically before an LLM entailment check, weights independent evidence clusters, and writes a cited Markdown report.
+
+Every factual statement in the final report maps to a verified claim ID, a source URL, and a matched quote.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Q["Question"] --> P["Planner<br/>(LLM)"]
+    P --> R["Search & Fetch<br/>(Tavily + SQLite cache)"]
+    R --> S["Sanitize<br/>(injection & URL cleanup)"]
+    S --> E["Excerpts<br/>(sentence-split, lang & 0-hit filter)"]
+    E --> X["Claim Extraction<br/>(LLM, continuous quote)"]
+    X --> M["Mechanical Check<br/>(fuzzy match, exact numbers & signs)"]
+    M -->|"pass"| V["Entailment Check<br/>(batched LLM, intra-source)"]
+    M -->|"fail (final)"| U["Excluded<br/>(quote_not_found / insufficient)"]
+    V --> W["Weigh & Cluster<br/>(domain, origin, stats)"]
+    W --> G["Report Writer<br/>(LLM + code appendix & warnings)"]
+```
+
+For the full interactive architecture diagram, see [`docs/diagrams/verified-pipeline.html`](docs/diagrams/verified-pipeline.html) (open locally in a browser).
 
 ## Setup
+
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env     # fill GEMINI_API_KEY, GEMINI_MODEL, TAVILY_API_KEY
-pytest                   # offline tests, no keys needed
+pytest                   # 150 offline tests, no API keys needed
 ```
 
-## Run
+## Usage
+
 ```bash
 python -m backend.cli ask "Will AI replace data analysts by 2030?" --mode verified
 python -m backend.cli resume <id> --extra-calls 2        # budgets are cumulative; raise them explicitly
-python -m backend.cli usage                               # today's ledger vs. optional daily caps
-python -m backend.cli eval --limit 5 --mode verified      # then score manually (eval/CHECKLIST.md)
+python -m backend.cli replay <id> --db path/to/copy.db   # re-run excerpts/extract/verify/report; 0 Tavily calls
+python -m backend.cli usage                              # today's ledger vs. optional daily caps
+python -m backend.cli eval --limit 5 --mode verified     # score manually via eval/CHECKLIST.md
 python -m backend.cli compare eval/runs/<A> eval/runs/<B>
 uvicorn backend.main:app --reload
 ```
 
-## Modes
-- `verified` (4 LLM calls): plan, extract, verify, report.
-- `debate` (two advocates, 6 LLM calls) was **removed** after paired evaluation across 5 runs
-  (`eval/runs/paired-20261224/`): it added no new verified evidence, increased LLM calls and 503 pauses,
-  and distorted neutral claims into forced "both sides" framing on one-sided/thin-evidence questions.
+`replay` copies a stored session to a new session ID, re-sanitizes `source.text`, re-selects excerpts, and runs `extract`, `verify`, `weigh`, and `report` with a `_NoSearch` guard so Tavily is never called.
 
-## How claims are checked
-1. Extractor must copy an exact quote from the source text. 2. Quote must be found (fuzzy, normalized) AND its
-numbers/units must match the source exactly. 3. The claim's numbers must appear in the quote. 4. Only claims that
-pass 1-3 are sent to one batched LLM entailment call. Mechanical failures are final; the LLM cannot override them.
-`quote_not_found` is never reported as "contradicted".
+## How Claims Are Checked
 
-## Known limits
-- The entailment check and extractor are the same model family: correlated errors. Use a different provider later.
-- Weights, thresholds and the source table are hand-set heuristics (`source_quality.py`, `evidence.py`). Tune them.
-- Sanitizing reduces prompt-injection risk; it does not eliminate it (see `research/sanitize.py`).
-- Paraphrased quotes are rejected by design; unit words outside the known list are not compared.
-- Free-tier quotas change; check current Gemini and Tavily limits. Gemini SDK retries are disabled, so the first
-  429 quota/rate-limit response pauses the run, including temporary rate limits. An HTTP 402 for a depleted
-  Gemini prepay balance also pauses it. Temporary Gemini HTTP 500/502/503/504 and network/timeout errors,
-  as well as Tavily usage/plan limits (HTTP 429/432/433) and transient HTTP 500/502/503/504 or network/timeout
-  errors, also pause with progress saved. It never auto-resumes; resuming is an explicit user action.
-- The app can stop when a provider reports a quota limit, but it cannot force a billing-enabled Google project
-  to stay free. For zero-charge use, keep the Gemini project on a no-billing free tier; configure any billing
-  spend limit in Google Cloud as a second safeguard.
+1. **Continuous quote:** the extractor must copy one continuous passage from the source containing every number, date, name, and attribution used in the claim.
+2. **Mechanical verification (final):** fuzzy quote match against sanitized `source.text`, exact normalized `(value, unit)` number matching (including Unicode minus `U+2212`, leading `-`, and `%` vs. `pp`), contraction-aware negation flags, and claim-to-quote number checks. Failures cannot be overridden by the LLM.
+3. **Intra-source entailment:** only mechanically passing claims enter one batched LLM call instructed to judge strictly from the quote text without outside knowledge. `quote_not_found` is never reported as `contradicted`.
+4. **Code-assembled report checks:** reports group verified claims into `Evidence for`, `Evidence against`, and `Context`, flag unknown/unverified citations or misplaced `neutral` claims under `## Citation problems`, and prepend a weak-source banner whenever `high_quality_share == 0.0` or no verified claim has `weight >= 0.5`.
+
+## Verification & Evaluation Results
+
+| Evaluation | Metric | Before | After |
+|---|---|---:|---:|
+| **Controlled `e1` replay** (3 runs, `searches=0`, `2059e87` → `de6780a`) | Mean claim support rate | `0.530` | **`0.972`** (`37/38`) |
+| **Controlled `e1` replay** (`2059e87` → `de6780a`) | Parity/comparable claims labeled `opposes` | `58.8%` (`10/17`) | **`100%`** (`24/24`) |
+| **Controlled `e1` replay** (`de6780a`) | Non-continuous quotes | — | **`0/38`** |
+| **5-question offline replay** (`1ce69dc`, `searches=0`) | Supported claims | — | **`50/55`** (`90.9%`) |
+| **5-question offline replay** (`e008055` → `1ce69dc`) | `0`-hit excerpt tail fillers (50 sources) | `23` | **`0`** |
+| **5-question offline replay** (`e008055` → `2732716`) | Neutral-stance citation violations | `1` | **`0/5`** |
+| **5-question offline replay** (`e008055` → `2732716`) | Weak-source banner when `high_quality_share == 0.0` | `0/3` | **`4/4`** (`100%`) |
+| **Automated test suite** | Offline `pytest` unit & regression tests | — | **`150 passed`** |
+
+**Why `debate` mode was removed:** paired evaluation across 5 runs (local `eval/runs/paired-20261224/`, git-ignored) showed `verified` mode averaged `4.2` LLM calls vs. `8.0` for `debate` while avoiding forced "both sides" framing distortions on one-sided and thin-evidence questions.
+
+## Live Source Reachability Audit
+
+A read-only HTTP check (`HEAD` with `GET` fallback on `403`/`405`, standard browser `User-Agent`, 8s timeout) was run against the **50 unique cached baseline URLs**:
+
+- **`34/50` (68%)** `2xx OK`
+- **`5/50` (10%)** `403` bot-blocked (including legitimate hosts such as `pmc.ncbi.nlm.nih.gov` and `medium.com`)
+- **`3/50` (6%)** `404`/`410` dead
+- **`2/50` (4%)** `502`
+- **`6/50` (12%)** timeouts / connection errors (clustered on low-authority domains)
+
+Because `403` responses hit legitimate academic and publishing hosts, live HTTP status is **not** used as a blind runtime filter. The audit also caught a malformed Tavily `userinfo@` URL (`https://medium.com@medium.com/...`), which `clean_url()` now strips while preserving path `@handles`.
+
+## Known Limitations & Trade-Offs
+
+- **Small-model batched verification bleed:** `gemini-3.5-flash-lite` can occasionally exhibit cross-item digit bleed in batched verification prompts (e.g., misreading `700` as `70` when an adjacent item cites `70`, even when deterministic `claim_tokens` and `quote_tokens` both match).
+- **Same-model extraction and entailment:** extractor and verifier share a model family, so semantic errors can be correlated.
+- **Search source quality on free-tier web search:** general web queries can return blog/e-commerce noise; mitigated via domain source-quality classification (`backend/research/source_quality.py`), boilerplate/non-Latin/0-hit excerpt filtering (`backend/research/excerpts.py`), and automatic weak-source report banners.
+- **Cross-source study discrepancies:** handled via synthesis-stage reporting rules in `prompts/report.md` rather than a separate entity-linking pass to keep LLM call count and latency low.
+- **Heuristic weights and quota pauses:** source weights and thresholds are hand-set heuristics, not calibrated probabilities. Provider quota/rate limits (HTTP `429`/`402`/`432`/`433`) and transient `5xx`/network errors pause with progress saved; resuming is always explicit (`resume`). For zero-charge use, keep Gemini on a no-billing free tier.
