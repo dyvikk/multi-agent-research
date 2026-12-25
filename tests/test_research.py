@@ -281,6 +281,18 @@ def test_trailing_bracket_url_cleanup():
     assert chosen[0]["url"] == clean
 
 
+def test_userinfo_prefix_url_cleanup_preserves_path_at_handle():
+    malformed = "https://medium.com@medium.com/data-science-clarity/ai-vs-data-analysts-in-2030-a5379b9343c6"
+    expected = "https://medium.com/data-science-clarity/ai-vs-data-analysts-in-2030-a5379b9343c6"
+    assert clean_url(malformed) == expected
+    assert canonicalize_url(malformed) == canonicalize_url(expected)
+    chosen = select_results([[{"url": malformed, "score": 0.8}]], max_sources=2)
+    assert chosen[0]["url"] == expected
+    # Path @handles (e.g. Medium author URLs) must be preserved.
+    author_url = "https://medium.com/@rowan.b.sinclair/you-use-100-of-your-brain-thats-the-problem-213b2ac6dfb8"
+    assert clean_url(author_url) == author_url
+
+
 def test_search_cache_roundtrip(tmp_path):
     st = Store(tmp_path / "t.db")
     k = st.cache_key("Query ", 5)

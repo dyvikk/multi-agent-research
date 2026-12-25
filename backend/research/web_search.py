@@ -9,7 +9,12 @@ _LIMIT_KEYWORDS = ("limit", "quota", "credit", "plan", "pay-as-you-go", "billing
 
 
 def clean_url(url: str) -> str:
-    return (url or "").strip().rstrip("]")
+    cleaned = (url or "").strip().rstrip("]")
+    p = urlparse(cleaned)
+    if p.scheme.lower() in ("http", "https") and "@" in p.netloc:
+        netloc = p.netloc.rsplit("@", 1)[1]
+        return urlunparse((p.scheme, netloc, p.path, p.params, p.query, p.fragment))
+    return cleaned
 
 
 def canonicalize_url(url: str) -> str:
