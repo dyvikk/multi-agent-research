@@ -93,6 +93,24 @@ def test_negative_numbers_and_prefix_currency():
     assert nums("USD 500") == ["500|USD"]
 
 
+def test_unicode_minus_matches_ascii_minus_and_keeps_sign_strict():
+    assert nums("\u22121.17 kg") == nums("-1.17 kg") == ["-1.17|-"]
+    assert nums("95% CI \u22122.24 to \u22120.10") == nums("95% CI -2.24 to -0.10")
+    assert check_claim_against_quote(
+        "pooled mean difference of -1.17 kg (95% CI -2.24 to -0.10)",
+        "pooled mean difference of \u22121.17 kg (95% CI \u22122.24 to \u22120.10)",
+    ).numbers_ok
+    src = "mean difference of \u22121.17 kg (95% CI \u22122.24 to \u22120.10)"
+    assert find_quote("mean difference of -1.17 kg (95% CI -2.24 to -0.10)", src).status == "found"
+    src_pct = "weight loss was -7.6% body weight versus -5.0% for control."
+    assert find_quote("weight loss was -7.6% body weight versus -5.0%", src_pct).status == "found"
+    assert find_quote("weight loss was 7.6% body weight versus 5.0%", src_pct).status == "token_mismatch"
+    # Sign must stay strict: -5 must NOT match 5.
+    assert not check_claim_against_quote("changed by -5%", "changed by 5%").numbers_ok
+    assert not check_claim_against_quote("changed by \u22125%", "changed by 5%").numbers_ok
+    assert nums("-5") != nums("5")
+
+
 def test_adjacent_negation_in_margin_does_not_flag_quote():
     src = "Analysts did not expect a drop. Employment grew 23 percent from 2023 to 2033."
     m = find_quote("Employment grew 23 percent from 2023 to 2033", src)
