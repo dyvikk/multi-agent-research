@@ -134,10 +134,13 @@ def select_excerpts(text: str, query_terms: set[str], max_chars: int = 2500,
             scored.append((parent_hits, len(_terms(chunk) & query_terms), idx, chunk))
             idx += 1
     ranked = sorted(scored, key=lambda t: (-t[0], -t[1], t[2]))
-    if ranked[0][0] == 0:  # nothing overlaps: fall back to the opening of the page
+    has_positive_hits = ranked[0][0] > 0
+    if not has_positive_hits:  # nothing overlaps: fall back to the opening of the page
         ranked = sorted(scored, key=lambda t: t[2])
     picked, used = [], 0
-    for _, _, i, p in ranked:
+    for _, chunk_hits, i, p in ranked:
+        if has_positive_hits and chunk_hits == 0:
+            continue
         if used + len(p) > max_chars:
             continue
         picked.append((i, p))

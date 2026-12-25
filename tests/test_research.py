@@ -116,7 +116,7 @@ def test_excerpts_filter_non_english_script_leaks():
         "Copper study: 这是一段嵌入的中文临床试验结果说明文字，没有显著差异。",
         "Müller and José reported ₹500 savings in the 2024 follow-up survey on joint health.",
     ])
-    ex = select_excerpts(text, query_terms("copper bracelets arthritis pain trial", [], []), max_chars=2500)
+    ex = select_excerpts(text, query_terms("copper bracelets arthritis pain trial joint health", [], []), max_chars=2500)
     assert len(ex) == 2
     assert any("randomized double-blind trial" in c for c in ex)
     assert any("Müller and José" in c for c in ex)
@@ -338,3 +338,23 @@ def test_tavily_transient_outages_pause(tmp_path, exc):
 def test_tavily_non_5xx_http_error_still_raises(tmp_path):
     with pytest.raises(requests.exceptions.HTTPError):
         _make_searcher(tmp_path, _http_error(404)).search("q")
+
+
+def test_excerpts_skip_zero_hit_tail_filler_when_positive_hits_exist():
+    # Two relevant chunks leave ~50 chars in a 250-char budget — enough for a 45-char 0-hit filler line.
+    rel1 = "Intermittent fasting trials show similar weight loss outcomes versus calorie restriction."
+    rel2 = "Long-term adherence drives metabolic benefits in intermittent fasting study comparisons."
+    filler = "Sign up for our weekly newsletter updates now"  # 45 chars, 0 query-term hits
+    text = "\n\n".join([rel1, filler, rel2])
+    ex = select_excerpts(text, query_terms("intermittent fasting calorie restriction weight loss", [], []),
+                         max_chars=len(rel1) + len(rel2) + len(filler))
+    assert rel1 in ex
+    assert rel2 in ex
+    assert filler not in ex
+
+
+def test_excerpts_all_zero_hit_fallback_keeps_opening_paragraphs():
+    p1 = "Cooking pasta takes about ten minutes in heavily salted boiling water on high heat."
+    p2 = "Serve immediately with olive oil, freshly grated cheese, and cracked black pepper."
+    ex = select_excerpts(f"{p1}\n\n{p2}", query_terms("quantum cryptography lattice", [], []), max_chars=250)
+    assert ex == [p1, p2]

@@ -72,3 +72,61 @@ def test_ingest_dedupes_caps_and_drops_unknown_sources():
                                                  e("q4"), e("q5"), e("zz", "S7")]), max_claims=24)
     assert len(s.claims) == 4 and [c.id for c in s.claims] == ["C1", "C2", "C3", "C4"]   # dedupe + 4/source cap
     assert any("S7" in n for n in s.notes)
+
+
+def test_verify_prompt_enforces_strict_intra_source_checking():
+    from backend.pipeline import load_prompt
+    prompt = load_prompt("verify", nonce="abcd1234", items="<item_abcd1234 id=\"C1\">x</item_abcd1234>")
+    low = prompt.lower()
+    assert "strictly intra-source" in low
+    assert "pretraining knowledge" in low
+    assert "fact-check" in low
+
+
+def test_t1_s2_c2_and_s4_c4_pass_mechanical_and_accept_intra_source_support():
+    s2 = Source(
+        id="S2",
+        url="https://example.com/s2",
+        canonical_url="example.com/s2",
+        text=(
+            "A landmark 2013 randomized controlled trial published in *PLOS ONE* involving 700 arthritis "
+            "patients found zero clinically significant difference between copper bracelets, magnetic "
+            "wristbands, and placebo devices."
+        ),
+    )
+    s4 = Source(
+        id="S4",
+        url="https://example.com/s4",
+        canonical_url="example.com/s4",
+        text=(
+            "A landmark 2013 randomized controlled trial published in *PLOS ONE* involving 70 osteoarthritis "
+            "patients found **zero statistically significant difference** between copper bracelets, magnetic "
+            "bracelets, and placebo devices."
+        ),
+    )
+    c2 = Claim(
+        id="C2",
+        source_id="S2",
+        text="A landmark 2013 randomized controlled trial published in PLOS ONE with 700 arthritis patients found zero clinically significant difference between copper bracelets, magnetic wristbands, and placebo devices.",
+        quote=s2.text,
+    )
+    c4 = Claim(
+        id="C4",
+        source_id="S4",
+        text="A 2013 randomized controlled trial published in PLOS ONE involving 70 osteoarthritis patients found zero statistically significant difference between copper bracelets, magnetic bracelets, and placebo devices.",
+        quote=s4.text,
+    )
+    mechanical_check(c2, s2)
+    mechanical_check(c4, s4)
+    assert c2.verification_status == VS.unchecked and not c2.check_flags
+    assert c4.verification_status == VS.unchecked and not c4.check_flags
+    st = ResearchState(question="Does wearing copper bracelets relieve arthritis pain?", sources=[s2, s4], claims=[c2, c4])
+    apply_semantic(
+        st,
+        SemanticChecks(verdicts=[
+            SemanticVerdict(claim_id="C2", verdict=Verdict.supports, reason="matches quote text verbatim"),
+            SemanticVerdict(claim_id="C4", verdict=Verdict.supports, reason="matches quote text verbatim"),
+        ]),
+    )
+    assert c2.verification_status == VS.supported
+    assert c4.verification_status == VS.supported

@@ -26,6 +26,9 @@ Rules:
 - If the question rests on a premise the verified evidence contradicts, say so directly.
 - If the summary notes say the evidence is one-sided or comes from weak sources, state that.
 - Never state a number or fact that is not in a verified claim.
+- If multiple verified claims report conflicting numbers, populations, or details for the same study (for example,
+  different sample sizes or conditions for the same trial and year), explicitly note the discrepancy in the report
+  instead of silently picking one version.
 - Only cite `supports` claims in `## Evidence for`, only `opposes` claims in `## Evidence against`, and put
   `neutral` claims in `## Context`. Never place a `neutral` claim under `## Evidence for` or `## Evidence against`.
 
