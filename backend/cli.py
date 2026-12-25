@@ -13,7 +13,8 @@ from pathlib import Path
 
 from backend.config import ROOT
 from backend.evalmetrics import AUTO_COLS, MANUAL_COLS, auto_metrics
-from backend.pipeline import MODES, resume, run_pipeline
+from backend.pipeline import MODES, replay_session, resume, run_pipeline
+from backend.storage import Store
 
 
 def _save_report(state) -> str:
@@ -80,6 +81,8 @@ def main() -> None:
     a = sub.add_parser("ask"); a.add_argument("question"); a.add_argument("--mode", choices=MODES)  # noqa: E702
     r = sub.add_parser("resume"); r.add_argument("session_id")  # noqa: E702
     r.add_argument("--extra-calls", type=int, default=0); r.add_argument("--extra-searches", type=int, default=0)  # noqa: E702
+    rp = sub.add_parser("replay"); rp.add_argument("session_id")  # noqa: E702
+    rp.add_argument("--db", default="", help="Path to SQLite database (defaults to configured DB_PATH)")
     sub.add_parser("show").add_argument("session_id")
     sub.add_parser("list"); sub.add_parser("usage")  # noqa: E702
     e = sub.add_parser("eval"); e.add_argument("--limit", type=int, default=0)  # noqa: E702
@@ -101,6 +104,15 @@ def main() -> None:
     elif args.cmd == "resume":
         s = rt.store.load_state(args.session_id)
         s = resume(s, rt.llm, rt.searcher, rt.store, rt.cfg, args.extra_calls, args.extra_searches)
+        _summary(s)
+        if s.report_md:
+            print(f"Saved: {_save_report(s)}")
+    elif args.cmd == "replay":
+        store = Store(Path(args.db)) if args.db else rt.store
+        orig = store.load_state(args.session_id)
+        if orig is None:
+            raise SystemExit(f"Session {args.session_id!r} not found in {store.path}")
+        s = replay_session(orig, rt.llm, store, rt.cfg)
         _summary(s)
         if s.report_md:
             print(f"Saved: {_save_report(s)}")

@@ -8,8 +8,9 @@ State is saved after every step. Budgets are cumulative per session across resum
 """
 import re
 import secrets
+import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from backend.evidence import assign_claim_weights, cluster_sources, summarize
@@ -212,3 +213,48 @@ def resume(state: ResearchState, llm, searcher, store, cfg: RunConfig | None = N
         state.budget.max_searches += extra_searches
         state.notes.append(f"budget raised on resume: +{extra_llm_calls} LLM calls, +{extra_searches} searches")
     return run_pipeline(state, llm, searcher, store, cfg)
+
+
+class _NoSearch:
+    """Guard passed during replay so Tavily/search can never be called."""
+
+    def search(self, *args, **kwargs):
+        raise RuntimeError("replay must never call search/Tavily")
+
+
+def prepare_replay_state(original: ResearchState) -> ResearchState:
+    """Clone a stored session for replay starting at excerpts (never reruns plan or research)."""
+    if original.plan is None:
+        raise ValueError(f"session {original.session_id!r} has no stored plan to replay")
+    if not original.sources:
+        raise ValueError(f"session {original.session_id!r} has no stored sources to replay")
+    sources = []
+    for s in original.sources:
+        text, new_flags = sanitize_web_text(s.text)
+        flags = list(s.injection_flags) + [f for f in new_flags if f not in s.injection_flags]
+        quality = classify_domain(s.url)
+        sources.append(Source(
+            id=s.id, url=s.url, canonical_url=s.canonical_url, title=s.title, domain=s.domain,
+            quality=quality, published_date=s.published_date, text=text,
+            has_full_text=s.has_full_text, excerpts=[], injection_flags=flags,
+            weight=source_weight(quality, s.published_date, s.has_full_text, len(flags))))
+    return ResearchState(
+        session_id=uuid.uuid4().hex[:12],
+        question=original.question,
+        mode="verified",
+        status=RunStatus.queued,
+        completed_steps=["plan", "research"],
+        plan=original.plan.model_copy(deep=True),
+        sources=sources,
+        budget=Budget(max_llm_calls=original.budget.max_llm_calls,
+                      max_searches=original.budget.max_searches,
+                      max_sources=original.budget.max_sources),
+        notes=[f"replayed from session {original.session_id}"],
+        created_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+
+def replay_session(original: ResearchState, llm: LLM, store: Store,
+                   cfg: RunConfig | None = None) -> ResearchState:
+    """Replay from stored plan and sources: re-sanitize, re-select excerpts, extract, verify, weigh, report."""
+    return run_pipeline(prepare_replay_state(original), llm, _NoSearch(), store, cfg)

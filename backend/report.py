@@ -37,19 +37,54 @@ def _q(text: str, n: int = 220) -> str:
 
 
 def evidence_block(state: ResearchState, nonce: str) -> str:
-    """Verified claims only, as untrusted-data-delimited items for the advocate/judge prompts."""
+    """Verified claims only, grouped by stance as untrusted-data-delimited items for the judge."""
     by_src = {s.id: s for s in state.sources}
-    rows = []
+    groups: dict[Stance, list[str]] = {Stance.supports: [], Stance.opposes: [], Stance.neutral: []}
     for c in state.claims:
         if c.verification_status != VS.supported:
             continue
         s = by_src.get(c.source_id)
-        rows.append(
+        groups[c.stance].append(
             f'<claim_{nonce} id="{c.id}" stance="{c.stance.value}" type="{c.claim_type.value}" '
             f'quality="{s.quality.value if s else "unknown"}" weight="{c.weight}" cluster="{c.cluster_id}" '
             f'date="{clean_attr((s.published_date if s else "") or "unknown", 30)}" '
             f'secondhand="{str(c.is_secondhand).lower()}">{c.text}</claim_{nonce}>')
-    return "\n".join(rows) or "(no verified claims)"
+    if not any(groups.values()):
+        return "(no verified claims)"
+    labels = [
+        (Stance.supports, "Supports (may be cited in ## Evidence for)"),
+        (Stance.opposes, "Opposes (may be cited in ## Evidence against)"),
+        (Stance.neutral, "Context / neutral (may be cited in ## Context ONLY, never in Evidence for/against)"),
+    ]
+    sections = []
+    for stance, label in labels:
+        items = "\n".join(groups[stance]) or "(none)"
+        sections.append(f"### {label}\n{items}")
+    return "\n\n".join(sections)
+
+
+def _extract_section(md: str, heading: str) -> str:
+    m = re.search(rf"(?im)^##\s+{re.escape(heading)}\s*$", md or "")
+    if not m:
+        return ""
+    rest = (md or "")[m.end():]
+    nxt = re.search(r"(?m)^##\s+", rest)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def neutral_stance_violations(state: ResearchState, body: str) -> list[str]:
+    """Flag neutral claims placed inside ## Evidence for or ## Evidence against."""
+    by_id = {c.id: c for c in state.claims}
+    issues: list[str] = []
+    for heading in ("Evidence for", "Evidence against"):
+        section = _extract_section(body, heading)
+        if not section:
+            continue
+        bad = sorted({i for i in cited_claim_ids(section)
+                      if i in by_id and by_id[i].stance == Stance.neutral}, key=_n)
+        if bad:
+            issues.append(f"cites neutral claim(s) in ## {heading}: {', '.join(bad)}")
+    return issues
 
 
 def summary_text(ev: EvidenceSummary) -> str:
@@ -110,8 +145,13 @@ def build_report(state: ResearchState, body: str) -> str:
         problems.append(f"cites claims that were not verified: {', '.join(unverified)}")
     if not cited:
         problems.append("contains no inline citations")
+    problems += neutral_stance_violations(state, body)
     state.notes += [f"report {p}" for p in problems]
-    out = [body.rstrip()] + _appendix(state, set(cited))
+    out = [body.rstrip()]
+    if state.evidence and any(n.startswith("weak_sources:") for n in state.evidence.notes):
+        reason = next(n for n in state.evidence.notes if n.startswith("weak_sources:"))
+        out = [f"> **Warning: weak sources.** ({reason}) Treat any conclusions as tentative.", ""] + out
+    out += _appendix(state, set(cited))
     if problems:
         out += ["", "## Citation problems", ""] + [f"- The report {p}." for p in problems]
     return "\n".join(out)

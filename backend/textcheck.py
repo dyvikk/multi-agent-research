@@ -16,7 +16,7 @@ from rapidfuzz import fuzz
 
 _SMART = str.maketrans({
     "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
-    "\u2013": "-", "\u2014": "-", "\u00a0": " ",
+    "\u2013": "-", "\u2014": "-", "\u2212": "-", "\u00a0": " ",
 })
 
 
@@ -28,12 +28,14 @@ def _basic(text: str) -> str:
 
 def normalize(text: str) -> str:
     """For fuzzy matching: lowercase, smart quotes, links, punctuation and whitespace removed.
-    '%' becomes 'percent' so '23%' and '23 percent' match; decimal points and thousands
-    commas inside numbers are kept."""
+    '%' becomes 'percent' so '23%' and '23 percent' match; decimal points, thousands commas,
+    and leading minus signs before numbers/currency are kept."""
     t = _basic(text)
     t = t.replace("%", " percent ").replace("per cent", "percent")
     t = re.sub(r"[.,]+(?!\d)", " ", t)            # sentence punctuation, not 1.2 or 1,200
-    t = re.sub(r"[^\w\s$€₹£.,]", " ", t)
+    t = re.sub(r"(?<![\w.])-(?=[$€₹£]?\d)", "\x00", t)  # preserve leading minus signs
+    t = re.sub(r"[^\w\s$€₹£.,\x00]", " ", t)
+    t = t.replace("\x00", "-")
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -139,10 +141,17 @@ def shared_specific_numbers(text_a: str, text_b: str) -> list[NumToken]:
 _NEG = {"not", "no", "never", "without", "hardly", "unlikely", "nor", "neither", "cannot", "none"}
 
 
+_NEG_SPACE_CONTRACTIONS = re.compile(
+    r"\b(?:is|are|was|were|do|does|did|has|have|had|could|would|should|must|might|need|ca|wo|sha|ai)n\s+t\b"
+)
+
+
 def negation_count(text: str) -> int:
     t = _basic(text)
     t = t.replace("can't", "cannot").replace("won't", "will not").replace("shan't", "shall not")
     t = re.sub(r"n't\b", " not", t)
+    # normalize() strips apostrophes, turning "didn't" into "didn t" inside find_quote() spans.
+    t = _NEG_SPACE_CONTRACTIONS.sub(" not", t)
     t = re.sub(r"\bfail(?:s|ed|ing)? to\b", " not ", t)
     t = re.sub(r"\bnot only\b", " ", t)  # "not only X but Y" is not a negation
     return sum(w in _NEG for w in re.findall(r"\b[a-z]+\b", t))
